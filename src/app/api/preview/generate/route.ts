@@ -137,7 +137,7 @@ export async function POST(req: NextRequest) {
         .map(s => `[${s.label}]\n${s.lines.join('\n')}`)
         .join('\n\n')
 
-      const music = await generateMusic(lyricsText, validAnswers.genre, tone, parsed.title, voice)
+      const music = await generateMusic(lyricsText, validAnswers.genre, tone, parsed.title, voice, validAnswers.occasion)
       const fullBuffer = Buffer.from(music.audioBase64, 'base64')
 
       // Clip to 20s MP3 for the preview.

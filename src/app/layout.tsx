@@ -6,8 +6,8 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { CapacitorNativeInit } from '@/components/CapacitorNativeInit'
 
 export const metadata: Metadata = {
-  title: 'Make a Song About You — Personalized AI Song Lyrics',
-  description: 'Answer a few questions about someone you love. We\'ll write them a song that could only ever be about them.',
+  title: 'Make a Song About You — Personalized Songs Made From Your Story',
+  description: 'Turn your memories and the details only you know into an original song. Hear a free preview before you decide to keep it.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -16,13 +16,13 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Make a Song About You',
-    description: 'A personalized song written just for them. In under 60 seconds.',
+    description: 'A personalized song written and created from your story. Preview it free before you decide to keep it.',
     images: ['/og-image.png'],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Make a Song About You',
-    description: 'A personalized song written just for them. In under 60 seconds.',
+    description: 'A personalized song written and created from your story. Preview it free before you decide to keep it.',
     images: ['/og-image.png'],
   },
   icons: {

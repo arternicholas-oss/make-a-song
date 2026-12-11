@@ -66,6 +66,7 @@ export function buildPersonalPrompt(a: PersonalAnswers): string {
     `Three words that describe them: ${[a.word1, a.word2, a.word3].filter(Boolean).join(', ')}`,
     `What makes them special: ${a.what_makes_special}`,
     a.favorite_memory   ? `Favorite memory: ${a.favorite_memory}` : null,
+    a.christmas_memory  ? `Christmas memory or tradition: ${a.christmas_memory}` : null,
     a.something_funny   ? `Something funny about them: ${a.something_funny}` : null,
     a.catchphrase       ? `Their catchphrase: "${a.catchphrase}"` : null,
     a.hobby             ? `Hobby/passion: ${a.hobby}` : null,
@@ -74,7 +75,12 @@ export function buildPersonalPrompt(a: PersonalAnswers): string {
 
   const toneLabel = a.tone === 'funny' ? 'Funny / Roast' : a.tone.charAt(0).toUpperCase() + a.tone.slice(1)
 
+  const seasonalDirection = a.occasion === 'christmas'
+    ? `\nCHRISTMAS GIFT DIRECTION:\nWrite an original, emotionally specific Christmas song they can receive as a personal gift. Blend the recipient's real details and the supplied memory or tradition into the holiday setting. Make it feel warm, vivid, and singable—not a generic Christmas greeting or a list of holiday clichés. Do not imitate any named artist or existing song.`
+    : ''
+
   return `You are a professional songwriter writing a personalized song. Every line must feel like it could ONLY have been written for this specific person. Weave their real details naturally — never feel generic.
+${seasonalDirection}
 
 GENRE: ${GENRE_LABELS[a.genre]}
 ${GENRE_STYLES[a.genre]}

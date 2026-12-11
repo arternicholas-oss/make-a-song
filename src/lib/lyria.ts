@@ -116,7 +116,8 @@ export async function generateMusic(
   genre: string,
   tone: string,
   title: string,
-  voice: 'male' | 'female' | 'either' = 'either'
+  voice: 'male' | 'female' | 'either' = 'either',
+  occasion = ''
 ): Promise<MusicGenerationResponse> {
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {
@@ -124,10 +125,13 @@ export async function generateMusic(
   }
 
   const voiceDirective = VOICE_DIRECTIVE_BY_ID[voice] || VOICE_DIRECTIVE_BY_ID.either
+  const holidayCue = occasion === 'christmas'
+    ? ' Give the arrangement polished Christmas warmth with subtle seasonal color while keeping the chosen genre recognizable; avoid a novelty-jingle feel.'
+    : ''
 
   const fullPrompt =
     `Generate a full song in the style of ${genre} with a ${tone} mood. ` +
-    `Vocals: ${voiceDirective}. ` +
+    `Vocals: ${voiceDirective}.${holidayCue} ` +
     `The song is titled "${title}". Here are the lyrics:\n\n${lyrics}`
 
   const first = await callLyria(apiKey, fullPrompt)
@@ -149,6 +153,7 @@ export async function generateMusic(
 
   const instrumentalPrompt =
     `Compose an instrumental ${genre} backing track with a ${tone} mood. ` +
+    `${occasion === 'christmas' ? 'Give it polished Christmas warmth with subtle seasonal color, not a novelty-jingle feel. ' : ''}` +
     `Length: about one minute. Standard song structure: intro, verse, chorus, verse, chorus, outro. ` +
     `Clean instrumentation, no vocals, no spoken word.`
 

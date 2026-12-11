@@ -71,6 +71,11 @@ export async function POST(req: NextRequest) {
     }
 
     const isBrand = preview.is_brand
+    const isChristmas = !isBrand
+      && preview.occasion === 'christmas'
+      && (preview.answers as any)?.campaign === 'christmas-2026'
+    const amountCents = isChristmas ? 5000 : 1499
+    const returnPath = isChristmas ? '/christmas' : '/'
     const recipientName = isBrand
       ? (preview.answers as any).brand_name
       : (preview.answers as any).recipient_name
@@ -107,7 +112,7 @@ export async function POST(req: NextRequest) {
           price_data: {
             currency: 'usd',
             product: process.env.STRIPE_PRODUCT_ID || '',
-            unit_amount: 1499,
+            unit_amount: amountCents,
           },
           quantity: 1,
         },
@@ -123,9 +128,10 @@ export async function POST(req: NextRequest) {
         occasion: preview.occasion,
         recipient_name: recipientName || '',
         is_brand: isBrand ? 'true' : 'false',
+        campaign: isChristmas ? 'christmas-2026' : 'standard',
       },
       success_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/success?session_id=${sessionId}&preview_id=${previewId}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/?session_id=${sessionId}&preview_id=${previewId}&cancelled=true`,
+      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}${returnPath}?session_id=${sessionId}&preview_id=${previewId}&cancelled=true`,
       allow_promotion_codes: true,
     })
 
@@ -136,7 +142,7 @@ export async function POST(req: NextRequest) {
 
     serverCapture(sessionId, EVT.CHECKOUT_STARTED, {
       preview_id: previewId,
-      amount_cents: 1499,
+      amount_cents: amountCents,
     })
     await flushServer()
 

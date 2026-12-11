@@ -99,7 +99,7 @@ function isIOSApp(): boolean {
   return false
 }
 
-export default function App() {
+export default function App({ campaign }: { campaign?: 'christmas' }) {
   const [step, setStep]                       = useState<Step>('landing')
   const [answers, setAnswers]                 = useState<Record<string, string>>({})
   const [song, setSong]                       = useState<{ title: string; sections: { label: string; lines: string[] }[]; audioUrl?: string; songId?: string } | null>(null)
@@ -117,6 +117,8 @@ export default function App() {
   const timer = useRef<NodeJS.Timeout | null>(null)
 
   const isBrand = answers.occasion === 'brand'
+  const isChristmas = campaign === 'christmas' || answers.campaign === 'christmas-2026'
+  const priceDisplay = isChristmas ? '$50' : PRICE_DISPLAY
   const loadLines = isBrand ? BRAND_LOAD_LINES : PERSONAL_LOAD_LINES
 
   useEffect(() => {
@@ -154,7 +156,7 @@ export default function App() {
         } catch {}
       }
       // Clean the URL so refresh doesn't re-trigger this
-      window.history.replaceState({}, '', '/')
+      window.history.replaceState({}, '', window.location.pathname)
     }
   }, [])
 
@@ -164,6 +166,14 @@ export default function App() {
   }, [step])
 
   const set = (k: string, v: string) => setAnswers(a => ({ ...a, [k]: v }))
+  function beginSongFlow() {
+    if (campaign === 'christmas') {
+      setAnswers(a => ({ ...a, occasion: 'christmas', tone: 'heartfelt', campaign: 'christmas-2026' }))
+      setStep('genre')
+      return
+    }
+    setStep('occasion')
+  }
   function applySurprise(s: { genre: string; tone: string }) {
     setAnswers(a => ({ ...a, genre: s.genre, tone: s.tone }))
   }
@@ -423,13 +433,15 @@ export default function App() {
       `}</style>
 
       <div style={{ minHeight: '100vh', background: G.bg, fontFamily: "'DM Sans',sans-serif", color: G.ink }}>
-        {step === 'landing'         && <Landing onStart={() => setStep('occasion')} answers={answers} set={set} applySurprise={applySurprise} />}
+        {step === 'landing' && (campaign === 'christmas'
+          ? <ChristmasLanding onStart={beginSongFlow} />
+          : <Landing onStart={beginSongFlow} answers={answers} set={set} applySurprise={applySurprise} />)}
         {step === 'occasion'        && <OccasionStep answers={answers} set={set} onNext={afterOccasion} />}
-        {step === 'genre'           && <GenreStep answers={answers} set={set} onBack={() => setStep('occasion')} onNext={afterGenre} />}
+        {step === 'genre'           && <GenreStep answers={answers} set={set} onBack={() => setStep(campaign === 'christmas' ? 'landing' : 'occasion')} onNext={afterGenre} />}
         {step === 'tone'            && <ToneStep answers={answers} set={set} onBack={() => setStep('genre')} onNext={afterTone} isBrand={isBrand} />}
-        {step === 'questions'       && <QuestionsStep answers={answers} set={set} onBack={() => setStep('tone')} onNext={() => setStep('review')} />}
+        {step === 'questions'       && <QuestionsStep answers={answers} set={set} onBack={() => setStep('tone')} onNext={() => setStep('review')} isChristmas={isChristmas} />}
         {step === 'brand_questions' && <BrandQuestionsStep answers={answers} set={set} onBack={() => setStep('tone')} onNext={() => setStep('review')} />}
-        {step === 'review'          && <ReviewStep answers={answers} email={email} setEmail={setEmail} onBack={() => setStep(isBrand ? 'brand_questions' : 'questions')} onGenerate={handleGeneratePreview} onTestGenerate={handleTestGenerate} isBrand={isBrand} loading={checkoutLoading} previewError={previewError} />}
+        {step === 'review'          && <ReviewStep answers={answers} email={email} setEmail={setEmail} onBack={() => setStep(isBrand ? 'brand_questions' : 'questions')} onGenerate={handleGeneratePreview} onTestGenerate={handleTestGenerate} isBrand={isBrand} loading={checkoutLoading} previewError={previewError} priceDisplay={priceDisplay} isChristmas={isChristmas} />}
         {step === 'loading'         && <LoadingScreen loadLine={loadLine} isBrand={isBrand} />}
         {step === 'preview_loading' && <PreviewLoadingScreen isBrand={isBrand} />}
         {step === 'preview' && preview && (
@@ -441,6 +453,8 @@ export default function App() {
             onRegen={handleRegenPreview}
             onCheckout={handleCheckout}
             onBack={() => setStep('review')}
+            priceDisplay={priceDisplay}
+            isChristmas={isChristmas}
           />
         )}
         {step === 'song' && song && !tiktokMode && !sendMode && (
@@ -497,6 +511,78 @@ function NavRow({ onBack, onNext, label = 'Continue →', disabled }: { onBack: 
 }
 
 // ─── LANDING ──────────────────────────────────────────────────────────────────
+function ChristmasLanding({ onStart }: { onStart: () => void }) {
+  const steps = [
+    ['01', 'Tell us their story', 'Share the details, traditions, and little things only you know.'],
+    ['02', 'Hear a free preview', 'We turn those details into original lyrics and a personalized song preview.'],
+    ['03', 'Keep the full song', 'If it feels right, unlock the full track and share it with them.'],
+  ]
+
+  return (
+    <main style={{ minHeight: '100vh', background: '#102F27', color: '#F8F3E8', overflow: 'hidden' }}>
+      <div style={{ position: 'relative', maxWidth: 1160, margin: '0 auto', padding: '24px 28px 84px' }}>
+        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '8px 0 28px', borderBottom: '1px solid rgba(248,243,232,.18)' }}>
+          <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' }}>Make a Song About You</div>
+          <div style={{ fontSize: 12, color: '#D8CBA8', letterSpacing: '.08em', textTransform: 'uppercase' }}>A holiday original</div>
+        </header>
+
+        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,390px),1fr))', alignItems: 'center', gap: 'clamp(36px,7vw,96px)', padding: 'clamp(50px,8vw,100px) 0 74px' }}>
+          <div>
+            <div style={{ color: '#D9B975', fontSize: 12, fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', marginBottom: 22 }}>The gift that sounds like them</div>
+            <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(42px,7vw,76px)', fontWeight: 700, lineHeight: 1.02, letterSpacing: '-.035em', margin: '0 0 22px', maxWidth: 670 }}>
+              Give them a Christmas song made from <span style={{ color: '#E4C482', fontStyle: 'italic' }}>your story.</span>
+            </h1>
+            <p style={{ fontSize: 18, lineHeight: 1.7, color: 'rgba(248,243,232,.77)', maxWidth: 560, margin: '0 0 30px' }}>
+              Their name, your memories, the traditions that feel like home—woven into an original song they can hear again every Christmas.
+            </p>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 20 }}>
+              <button className="pill" onClick={onStart} style={{ background: '#E4C482', color: '#172A23', border: 0, borderRadius: 99, padding: '17px 30px', fontSize: 16, fontWeight: 800, cursor: 'pointer', boxShadow: '0 10px 34px rgba(0,0,0,.22)' }}>Create their song <span aria-hidden="true">→</span></button>
+              <div style={{ fontSize: 14, color: 'rgba(248,243,232,.72)' }}><strong style={{ color: '#F8F3E8', fontSize: 20 }}>$50</strong> <span style={{ marginLeft: 6 }}>one-time</span></div>
+            </div>
+            <p style={{ fontSize: 13, lineHeight: 1.7, color: 'rgba(248,243,232,.62)' }}>Hear a free 20-second audio preview first. Pay only if you want the full song. No account or subscription.</p>
+          </div>
+
+          <div aria-label="Illustration of a personalized holiday song sleeve" role="img" style={{ position: 'relative', minHeight: 390, display: 'grid', placeItems: 'center' }}>
+            <div style={{ position: 'absolute', inset: '8% 5%', borderRadius: '50%', background: 'radial-gradient(circle,rgba(228,196,130,.18),transparent 68%)' }} />
+            <div style={{ position: 'relative', width: 'min(100%,380px)', aspectRatio: '0.88', borderRadius: 20, padding: 24, background: 'linear-gradient(155deg,#F6F0E2,#D8CBA8)', color: '#17372D', boxShadow: '0 28px 80px rgba(0,0,0,.35)', transform: 'rotate(2deg)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, letterSpacing: '.16em', textTransform: 'uppercase', fontWeight: 800 }}><span>Original · 2026</span><span>Side A</span></div>
+              <div style={{ position: 'absolute', top: '19%', left: '50%', transform: 'translateX(-50%)', width: '68%', aspectRatio: '1', borderRadius: '50%', background: 'repeating-radial-gradient(circle,#18372e 0 2px,#10281f 3px 5px)', boxShadow: '0 12px 26px rgba(0,0,0,.18)', display: 'grid', placeItems: 'center' }}>
+                <div style={{ width: '31%', aspectRatio: '1', borderRadius: '50%', background: '#D9B975', display: 'grid', placeItems: 'center', textAlign: 'center', fontSize: 9, lineHeight: 1.2, fontWeight: 800, letterSpacing: '.08em', color: '#23382F' }}>MADE<br />FOR<br />YOU</div>
+              </div>
+              <div style={{ position: 'absolute', left: 24, right: 24, bottom: 24, borderTop: '1px solid rgba(23,55,45,.25)', paddingTop: 16 }}>
+                <div style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(25px,4vw,34px)', lineHeight: 1.04, fontWeight: 700 }}>Christmas,<br />just like home.</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase', color: '#5E6A5C' }}><span>A song built from your memories</span><span>♪</span></div>
+              </div>
+            </div>
+            <div style={{ position: 'absolute', right: '1%', bottom: '5%', background: '#F8F3E8', color: '#17372D', borderRadius: 14, padding: '14px 18px', boxShadow: '0 14px 40px rgba(0,0,0,.24)', transform: 'rotate(-3deg)' }}>
+              <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', color: '#718071' }}>Preview first</div>
+              <div style={{ fontSize: 14, fontWeight: 700, marginTop: 3 }}>No charge until you keep it</div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="How it works" style={{ borderTop: '1px solid rgba(248,243,232,.18)', paddingTop: 30 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 16 }}>
+            {steps.map(([number, title, description]) => (
+              <article key={number} style={{ border: '1px solid rgba(248,243,232,.18)', background: 'rgba(248,243,232,.045)', borderRadius: 18, padding: 22 }}>
+                <div style={{ color: '#D9B975', fontSize: 11, fontWeight: 800, letterSpacing: '.14em', marginBottom: 14 }}>{number}</div>
+                <h2 style={{ fontFamily: "'Fraunces',serif", fontSize: 20, margin: '0 0 8px' }}>{title}</h2>
+                <p style={{ color: 'rgba(248,243,232,.7)', fontSize: 14, lineHeight: 1.6, margin: 0 }}>{description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section style={{ textAlign: 'center', maxWidth: 740, margin: '58px auto 0' }}>
+          <p style={{ color: '#D9B975', fontSize: 11, fontWeight: 800, letterSpacing: '.16em', textTransform: 'uppercase', marginBottom: 12 }}>Pick the sound that feels like them</p>
+          <p style={{ color: 'rgba(248,243,232,.82)', fontSize: 15, lineHeight: 1.9 }}>70s soul · 90s R&amp;B · country · hip-hop · pop · gospel · indie folk</p>
+          <button onClick={onStart} style={{ marginTop: 18, background: 'transparent', border: '1px solid rgba(228,196,130,.55)', color: '#E4C482', borderRadius: 99, padding: '13px 22px', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>Start their song →</button>
+        </section>
+      </div>
+    </main>
+  )
+}
+
 function Landing({ onStart, answers, set, applySurprise }: { onStart: () => void; answers: Record<string, string>; set: (k: string, v: string) => void; applySurprise: (s: { genre: string; tone: string }) => void }) {
   const [pickedSurprise, setPickedSurprise] = useState<(typeof SURPRISES)[number] | null>(null)
 
@@ -564,7 +650,7 @@ function Landing({ onStart, answers, set, applySurprise }: { onStart: () => void
             Most common objection is "what if I pay and it's bad?" — this kills that objection. */}
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: `${G.mint}1f`, border: `1.5px solid ${G.mint}`, color: G.ink, fontSize: 14, fontWeight: 600, padding: '10px 18px', borderRadius: 99, marginBottom: 14 }}>
           <span aria-hidden="true" style={{ fontSize: 16 }}>🎧</span>
-          Hear a free 30-second preview before you pay
+          Hear a free 20-second preview before you pay
         </div>
 
         <p style={{ fontSize: 13, color: G.muted, marginBottom: 56 }}>Takes 3 minutes · No account needed · Only pay if you love it</p>
@@ -592,7 +678,7 @@ function Landing({ onStart, answers, set, applySurprise }: { onStart: () => void
           {[
             { num: '1', icon: '🎯', title: 'Pick the vibe', desc: 'Choose an occasion, genre, and tone that fits. Birthday roast? Anniversary ballad? Brand anthem? We got you.' },
             { num: '2', icon: '💬', title: 'Tell us about them', desc: 'Answer a few quick questions — their name, what makes them special, a favorite memory. The more detail, the better the song.' },
-            { num: '3', icon: '🎧', title: 'Preview it free', desc: 'Hear a 30-second preview with your real lyrics and audio before you pay a dime. Love it? Unlock the full song. Not feeling it? No charge.' },
+            { num: '3', icon: '🎧', title: 'Preview it free', desc: 'Hear a 20-second preview with your real lyrics and audio before you pay a dime. Love it? Unlock the full song. Not feeling it? No charge.' },
           ].map((s) => (
             <div key={s.num} style={{ textAlign: 'center', padding: '24px 16px' }}>
               <div aria-hidden="true" style={{ width: 56, height: 56, borderRadius: '50%', background: `linear-gradient(135deg,${G.coral}20,${G.peach}20)`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: 28 }}>{s.icon}</div>
@@ -615,9 +701,9 @@ function Landing({ onStart, answers, set, applySurprise }: { onStart: () => void
           <div style={{ fontSize: 14, color: G.muted, marginBottom: 24 }}>per song · one-time payment</div>
           <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[
-              'Free 30-second preview before you pay — only buy if you love it',
+              'Free 20-second preview before you pay — only buy if you love it',
               'Original lyrics written by AI, personalized to your answers',
-              'Choose from 6 genres and 4 tones',
+              'Choose from 7 genres and 4 tones',
               'Shareable song page with a unique link',
               'Delivered via email so you never lose it',
               'Works for personal gifts or brand anthems',
@@ -641,9 +727,9 @@ function Landing({ onStart, answers, set, applySurprise }: { onStart: () => void
           Questions?
         </h2>
         {[
-          { q: 'Do I have to pay before I hear it?', a: 'Nope. After you answer the questions we generate a free 30-second preview — real lyrics, real audio, made from your answers. You only pay if you love it.' },
+          { q: 'Do I have to pay before I hear it?', a: 'Nope. After you answer the questions we generate a free 20-second preview — real lyrics, real audio, made from your answers. You only pay if you love it.' },
           { q: 'How long does it take?', a: 'Under 60 seconds once you submit. You answer a few fun questions (about 3 minutes), hear your free preview, and if you love it, unlock the full song instantly.' },
-          { q: 'Can I hear the song or is it just lyrics?', a: 'You get original written lyrics, plus AI-generated audio you can play and share. The 30-second preview is free — the full song unlocks after purchase.' },
+          { q: 'Can I hear the song or is it just lyrics?', a: 'You get original written lyrics, plus AI-generated audio you can play and share. The 20-second preview is free — the full song unlocks after purchase.' },
           { q: 'What if I don\'t like the song?', a: 'Every song is uniquely generated from your answers. The more detail you give, the better the result. We also offer one free regeneration per song.' },
           { q: 'Is this a subscription?', a: `No. It's a one-time payment of ${PRICE_DISPLAY}. No recurring charges, no account needed.` },
           { q: 'Can I use this for a business or brand?', a: 'Absolutely. We have a dedicated Brand Mode with custom questions for businesses, podcasts, startups, and more.' },
@@ -840,12 +926,12 @@ function ToneStep({ answers, set, onBack, onNext, isBrand }: { answers: Record<s
 }
 
 // ─── PERSONAL QUESTIONS ───────────────────────────────────────────────────────
-function QuestionsStep({ answers, set, onBack, onNext }: { answers: Record<string, string>; set: (k: string, v: string) => void; onBack: () => void; onNext: () => void }) {
-  const req = ['recipient_name', 'relationship', 'word1', 'word2', 'word3', 'what_makes_special']
+function QuestionsStep({ answers, set, onBack, onNext, isChristmas = false }: { answers: Record<string, string>; set: (k: string, v: string) => void; onBack: () => void; onNext: () => void; isChristmas?: boolean }) {
+  const req = ['recipient_name', 'relationship', 'word1', 'word2', 'word3', 'what_makes_special', ...(isChristmas ? ['christmas_memory'] : [])]
   const can = req.every(k => answers[k]?.trim())
   return (
     <Shell step={4} total={5}>
-      <StepTitle eyebrow="Step 4 of 5" title="Tell us about them 💛" />
+      <StepTitle eyebrow="Step 4 of 5" title={isChristmas ? 'Make it feel like their Christmas 🎄' : 'Tell us about them 💛'} />
       <Crd><Lbl req>Who is this song for?</Lbl><Inp placeholder="Their name or nickname" value={answers.recipient_name || ''} onChange={e => set('recipient_name', e.target.value)} /></Crd>
       <Crd><Lbl>And who&apos;s writing it?</Lbl><Inp placeholder="Your name (optional)" value={answers.sender_name || ''} onChange={e => set('sender_name', e.target.value)} /></Crd>
       <Crd>
@@ -867,6 +953,7 @@ function QuestionsStep({ answers, set, onBack, onNext }: { answers: Record<strin
         <div style={{ textAlign: 'right', fontSize: 12, color: G.muted, marginTop: 6 }}>{(answers.what_makes_special || '').length}/300</div>
       </Crd>
       <Crd><Lbl>A favorite memory together</Lbl><Txta placeholder='e.g. "That rainy trip where everything went wrong and we laughed the whole time."' value={answers.favorite_memory || ''} onChange={e => set('favorite_memory', e.target.value)} maxLength={200} /></Crd>
+      {isChristmas && <Crd><Lbl req>A Christmas memory or tradition to weave in</Lbl><Txta placeholder='The dinner everyone makes, the song you always play, or a moment you still talk about…' value={answers.christmas_memory || ''} onChange={e => set('christmas_memory', e.target.value)} maxLength={300} /><div style={{ textAlign: 'right', fontSize: 12, color: G.muted, marginTop: 6 }}>{(answers.christmas_memory || '').length}/300</div></Crd>}
       <Crd><Lbl>Something funny or endearing about them</Lbl><Txta placeholder='e.g. "They think they can parallel park but it takes 11 attempts every time."' value={answers.something_funny || ''} onChange={e => set('something_funny', e.target.value)} maxLength={200} style={{ minHeight: 80 }} /></Crd>
       <Crd><Lbl>Their catchphrase or go-to saying</Lbl><Inp placeholder='"It is what it is." or "Everything happens for a reason."' value={answers.catchphrase || ''} onChange={e => set('catchphrase', e.target.value)} /></Crd>
       <Crd><Lbl>Their hobby or biggest passion</Lbl><Inp placeholder="Watches every F1 race, obsessed with sourdough, runs marathons…" value={answers.hobby || ''} onChange={e => set('hobby', e.target.value)} /></Crd>
@@ -945,7 +1032,7 @@ function BrandQuestionsStep({ answers, set, onBack, onNext }: { answers: Record<
 }
 
 // ─── REVIEW ───────────────────────────────────────────────────────────────────
-function ReviewStep({ answers, email, setEmail, onBack, onGenerate, onTestGenerate, isBrand, loading, previewError }: { answers: Record<string, string>; email: string; setEmail: (v: string) => void; onBack: () => void; onGenerate: () => void; onTestGenerate: () => void; isBrand: boolean; loading: boolean; previewError?: string }) {
+function ReviewStep({ answers, email, setEmail, onBack, onGenerate, onTestGenerate, isBrand, loading, previewError, priceDisplay = PRICE_DISPLAY, isChristmas = false }: { answers: Record<string, string>; email: string; setEmail: (v: string) => void; onBack: () => void; onGenerate: () => void; onTestGenerate: () => void; isBrand: boolean; loading: boolean; previewError?: string; priceDisplay?: string; isChristmas?: boolean }) {
   const emailValid = !!email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   const personalRows = [
     ['For', answers.recipient_name], ['From', answers.sender_name || '—'],
@@ -955,6 +1042,7 @@ function ReviewStep({ answers, email, setEmail, onBack, onGenerate, onTestGenera
     ['Funny', answers.something_funny || '—'], ['Catchphrase', answers.catchphrase || '—'],
     ['Hobby', answers.hobby || '—'], ['Place', answers.city || '—'],
   ]
+  if (isChristmas) personalRows.splice(7, 0, ['Christmas memory', answers.christmas_memory])
   const brandRows = [
     ['Brand', answers.brand_name], ['Industry', answers.brand_industry],
     ['What they do', answers.brand_what], ['Genre', GENRE_LABELS[answers.genre]],
@@ -1013,7 +1101,7 @@ function ReviewStep({ answers, email, setEmail, onBack, onGenerate, onTestGenera
         {loading ? 'Writing your preview…' : `✦ Preview My Song · Free`}
       </button>
       <p style={{ textAlign: 'center', fontSize: 13, color: G.muted, marginTop: 12, lineHeight: 1.5 }}>
-        Free preview · lyrics + 20-second audio · you only pay ({PRICE_DISPLAY}) if you love it
+        Free 20-second audio preview · you only pay {priceDisplay} if you choose to keep the full song
       </p>
       {process.env.NODE_ENV !== 'production' && (
         <button onClick={onTestGenerate} disabled={loading} style={{
@@ -1422,7 +1510,7 @@ function PreviewLoadingScreen({ isBrand }: { isBrand: boolean }) {
 // The money step. User sees full lyrics + a 20s audio clip, can regenerate
 // up to MAX_REGENS times, and either buys or drops off. This is where our
 // Lyria $$ has already been spent, so we want to make buying feel easy.
-function PreviewStep({ preview, isBrand, regenLoading, checkoutLoading, onRegen, onCheckout, onBack }: {
+function PreviewStep({ preview, isBrand, regenLoading, checkoutLoading, onRegen, onCheckout, onBack, priceDisplay = PRICE_DISPLAY, isChristmas = false }: {
   preview: PreviewState
   isBrand: boolean
   regenLoading: boolean
@@ -1430,6 +1518,8 @@ function PreviewStep({ preview, isBrand, regenLoading, checkoutLoading, onRegen,
   onRegen: () => void
   onCheckout: () => void
   onBack: () => void
+  priceDisplay?: string
+  isChristmas?: boolean
 }) {
   const displayName = preview.recipient_name
   const accentColor = isBrand ? G.navy : G.coral
@@ -1461,12 +1551,12 @@ function PreviewStep({ preview, isBrand, regenLoading, checkoutLoading, onRegen,
           <div style={{ background: `linear-gradient(135deg,${gradColors[0]},${gradColors[1]})`, borderRadius: 28, padding: '48px 36px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
             <div style={{ position: 'absolute', top: -40, right: -40, width: 160, height: 160, borderRadius: '50%', background: 'rgba(255,255,255,0.12)' }} />
             <div style={{ position: 'absolute', bottom: -30, left: -30, width: 120, height: 120, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
-            <div style={{ fontSize: 32, marginBottom: 12 }}>{isBrand ? '🏢' : '🎵'}</div>
+            <div style={{ fontSize: 32, marginBottom: 12 }}>{isBrand ? '🏢' : isChristmas ? '🎄' : '🎵'}</div>
             <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(28px,6vw,48px)', fontWeight: 900, fontStyle: 'italic', color: '#fff', lineHeight: 1.1, marginBottom: 14, textShadow: '0 2px 20px rgba(0,0,0,0.2)' }}>
               {preview.title}
             </h1>
             <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.85)', fontWeight: 500 }}>
-              {isBrand ? `A theme song for ${displayName}` : `written for ${displayName}`}
+              {isBrand ? `A theme song for ${displayName}` : isChristmas ? `A Christmas song for ${displayName}` : `written for ${displayName}`}
             </p>
 
             {audioSrc ? (
@@ -1551,7 +1641,7 @@ function PreviewStep({ preview, isBrand, regenLoading, checkoutLoading, onRegen,
             boxShadow: checkoutLoading ? 'none' : `0 6px 24px ${isBrand ? 'rgba(27,42,74,0.35)' : 'rgba(255,107,107,0.4)'}`,
           }}
         >
-          {checkoutLoading ? 'Starting checkout…' : `✦ Unlock the Full Song — ${PRICE_DISPLAY}`}
+          {checkoutLoading ? 'Starting checkout…' : `✦ Unlock the Full Song — ${priceDisplay}`}
         </button>
 
         <p style={{ textAlign: 'center', fontSize: 13, color: G.muted, marginTop: 12, lineHeight: 1.5 }}>

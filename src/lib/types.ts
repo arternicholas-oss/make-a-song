@@ -17,6 +17,8 @@ export interface PersonalAnswers {
   catchphrase?: string
   hobby?: string
   city?: string
+  christmas_memory?: string
+  campaign?: string
 }
 
 export interface BrandAnswers {
