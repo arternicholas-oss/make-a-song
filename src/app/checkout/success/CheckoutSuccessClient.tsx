@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import { trackMetaEvent } from '@/components/MetaPixel'
 
 const LOAD_LINES = [
   'Warming up the studio… 🎹',
@@ -32,6 +33,21 @@ export default function CheckoutSuccessClient() {
 
     let attempts = 0
     let isAlbumOrder = false
+    let purchaseTracked = false
+    const trackPurchase = () => {
+      if (purchaseTracked) return
+      const storageKey = `masay-meta-purchase:${sessionId}`
+      if (sessionStorage.getItem(storageKey)) {
+        purchaseTracked = true
+        return
+      }
+      // The Stripe session ID is a private order lookup token. Remove it from
+      // the address before sending the Purchase event to Meta.
+      window.history.replaceState(window.history.state, '', window.location.pathname)
+      sessionStorage.setItem(storageKey, '1')
+      trackMetaEvent('Purchase', { currency: 'USD' })
+      purchaseTracked = true
+    }
     const maxAttempts = 150           // up to five minutes for multi-track album generation
     const retryAtAttempts = [15, 30]  // fire self-healing retries at 30s and 60s
     let retriedAt = new Set<number>()
@@ -50,10 +66,12 @@ export default function CheckoutSuccessClient() {
               return
             }
             if (data.albumUrl) {
+              trackPurchase()
               router.replace(data.albumUrl)
               return
             }
           } else if (data.songId) {
+            trackPurchase()
             router.replace(`/song/${data.songId}`)
             return
           }
