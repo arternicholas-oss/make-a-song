@@ -13,6 +13,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { phCapture, phIdentify } from './PostHogProvider'
+import { trackMetaEvent } from './MetaPixel'
 import {
   OCCASIONS, GENRES, PERSONAL_TONES, BRAND_TONES,
   RELATIONSHIPS, BRAND_INDUSTRIES, GENRE_COLORS,
@@ -217,6 +218,7 @@ export default function App({ campaign }: { campaign?: 'christmas' }) {
       setPreview(data.preview)
       localStorage.setItem('masay_preview_id', data.preview.preview_id)
       setStep('preview')
+      trackMetaEvent('Lead')
       phCapture('preview_generated', { preview_id: data.preview.preview_id })
     } catch (err) {
       setPreviewError('Network error. Please try again.')
@@ -264,6 +266,7 @@ export default function App({ campaign }: { campaign?: 'christmas' }) {
     if (!preview) return
     setCheckoutLoading(true)
     phCapture('checkout_started', { preview_id: preview.preview_id, album_track_count: albumTrackCount })
+    if (!isIOSApp()) trackMetaEvent('InitiateCheckout', { currency: 'USD' })
 
     // ── iOS In-App Purchase path ──
     if (isIOSApp()) {
