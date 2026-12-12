@@ -880,7 +880,7 @@ function GenreStep({ answers, set, onBack, onNext }: { answers: Record<string, s
                   </div>
                 </div>
               )}
-            </div>
+            </article>
           )
         })}
       </div>
