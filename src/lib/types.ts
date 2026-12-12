@@ -18,6 +18,7 @@ export interface PersonalAnswers {
   hobby?: string
   city?: string
   christmas_memory?: string
+  family_album_name?: string
   campaign?: string
 }
 

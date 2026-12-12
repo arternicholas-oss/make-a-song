@@ -19,6 +19,8 @@ export default function CheckoutSuccessClient() {
 
   const [loadLine, setLoadLine] = useState(0)
   const [error, setError] = useState('')
+  const [albumTrackCount, setAlbumTrackCount] = useState(0)
+  const [tracksReady, setTracksReady] = useState(0)
 
   useEffect(() => {
     const t = setInterval(() => setLoadLine(l => (l + 1) % LOAD_LINES.length), 1800)
@@ -29,7 +31,8 @@ export default function CheckoutSuccessClient() {
     if (!sessionId) { setError('Missing session. Please check your email for your song link.'); return }
 
     let attempts = 0
-    const maxAttempts = 45            // 90s total polling window
+    let isAlbumOrder = false
+    const maxAttempts = 150           // up to five minutes for multi-track album generation
     const retryAtAttempts = [15, 30]  // fire self-healing retries at 30s and 60s
     let retriedAt = new Set<number>()
 
@@ -37,9 +40,21 @@ export default function CheckoutSuccessClient() {
       try {
         const res = await fetch(`/api/song-by-session?session_id=${sessionId}`)
         if (res.ok) {
-          const { songId } = await res.json()
-          if (songId) {
-            router.replace(`/song/${songId}`)
+          const data = await res.json()
+          if (data.albumTrackCount > 1) {
+            isAlbumOrder = true
+            setAlbumTrackCount(data.albumTrackCount)
+            setTracksReady(data.tracksReady || 0)
+            if (data.status === 'failed' || data.status === 'refunded') {
+              setError('We hit a problem finishing the album. Check your email for an update or contact support.')
+              return
+            }
+            if (data.albumUrl) {
+              router.replace(data.albumUrl)
+              return
+            }
+          } else if (data.songId) {
+            router.replace(`/song/${data.songId}`)
             return
           }
         }
@@ -50,7 +65,7 @@ export default function CheckoutSuccessClient() {
       // Self-healing: if we've been polling a while with no song, fire the
       // retry endpoint. It's safe to call multiple times — it short-circuits
       // if a song already exists or if generation is in flight.
-      if (retryAtAttempts.includes(attempts) && !retriedAt.has(attempts)) {
+      if (!isAlbumOrder && retryAtAttempts.includes(attempts) && !retriedAt.has(attempts)) {
         retriedAt.add(attempts)
         fetch('/api/retry-generate', {
           method: 'POST',
@@ -102,13 +117,13 @@ export default function CheckoutSuccessClient() {
             <div style={{ position: 'absolute', top: '44%', left: '44%', right: '44%', bottom: '44%', borderRadius: '50%', background: '#1a1410' }} />
           </div>
           <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: 34, fontWeight: 700, color: '#1a1410', marginBottom: 14 }}>
-            Writing your song…
+            {albumTrackCount > 1 ? 'Building your family album…' : 'Writing your song…'}
           </h2>
           <p style={{ fontSize: 16, color: '#9A8F88', animation: 'pulse 1.8s ease infinite' }}>
-            {LOAD_LINES[loadLine]}
+            {albumTrackCount > 1 ? `Creating track ${Math.min(tracksReady + 1, albumTrackCount)} of ${albumTrackCount} and preparing the cover art…` : LOAD_LINES[loadLine]}
           </p>
           <p style={{ fontSize: 13, color: '#9A8F88', marginTop: 40 }}>
-            We&apos;ll also email it to you so you never lose it.
+            We&apos;ll email the finished gift page to you when it’s ready.
           </p>
         </>
       )}

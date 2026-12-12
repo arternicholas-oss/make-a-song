@@ -242,6 +242,7 @@ export default function App({ campaign }: { campaign?: 'christmas' }) {
         body: JSON.stringify({
           previewId: preview.preview_id,
           sessionId: getOrCreateSessionId(),
+          albumTrackCount,
         }),
       })
       const data = await res.json()
@@ -259,10 +260,10 @@ export default function App({ campaign }: { campaign?: 'christmas' }) {
   }
 
   // ─── CHECKOUT FROM PREVIEW ────────────────────────────────────────────────
-  async function handleCheckout() {
+  async function handleCheckout(albumTrackCount = 1) {
     if (!preview) return
     setCheckoutLoading(true)
-    phCapture('checkout_started', { preview_id: preview.preview_id })
+    phCapture('checkout_started', { preview_id: preview.preview_id, album_track_count: albumTrackCount })
 
     // ── iOS In-App Purchase path ──
     if (isIOSApp()) {
@@ -568,7 +569,7 @@ function ChristmasLanding({ onStart }: { onStart: () => void }) {
 
         <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,380px),1fr))', overflow: 'hidden', borderRadius: 22, background: '#F0E4CA', color: '#1A3027', marginBottom: 82 }}>
           <img src="/images/holiday/family-album-story.jpg" alt="An extended family sharing a holiday photo album" style={{ width: '100%', height: '100%', minHeight: 350, objectFit: 'cover' }} />
-          <div style={{ padding: 'clamp(28px,5vw,54px)', alignSelf: 'center' }}><small style={{ color: '#8C692F', fontWeight: 800, letterSpacing: '.15em', textTransform: 'uppercase' }}>A bigger gift is in the works</small><h2 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 'clamp(34px,5vw,54px)', lineHeight: 1.02 }}>One family.<br /><em>One whole album.</em></h2><p style={{ color: '#535C52', lineHeight: 1.75 }}>A family collection made for Christmas morning: 3 songs for $99, 5 for $149, or up to 7 for $199, with custom family album artwork. We’re planning this as a browser-based gift experience with a page to play the album and download the songs.</p><strong style={{ display: 'inline-block', borderRadius: 999, background: '#17382C', color: '#FFF9EC', padding: '12px 17px', fontSize: 11, textTransform: 'uppercase' }}>Coming soon ✦</strong><p style={{ color: '#777366', fontSize: 10, lineHeight: 1.6 }}>These album tiers are planned and are not available to purchase yet. Today, the website offers one personalized song for $50.</p></div>
+          <div style={{ padding: 'clamp(28px,5vw,54px)', alignSelf: 'center' }}><small style={{ color: '#8C692F', fontWeight: 800, letterSpacing: '.15em', textTransform: 'uppercase' }}>A Christmas-morning keepsake</small><h2 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 'clamp(34px,5vw,54px)', lineHeight: 1.02 }}>One family.<br /><em>One whole album.</em></h2><p style={{ color: '#535C52', lineHeight: 1.75 }}>A custom family collection made to play on Christmas morning: choose 3 songs for $99, 5 for $149, or up to 7 for $199. Every album includes personalized cover artwork, one page to play the collection, and downloadable MP3s.</p><strong style={{ display: 'inline-block', borderRadius: 999, background: '#17382C', color: '#FFF9EC', padding: '12px 17px', fontSize: 11, textTransform: 'uppercase' }}>Choose after your preview ✦</strong><p style={{ color: '#777366', fontSize: 10, lineHeight: 1.6 }}>Choose an album after you hear the free preview. One personalized song remains available for $50.</p></div>
         </section>
 
         <section aria-labelledby="christmas-faq-title" style={{ padding: '58px 0 76px', borderTop: '1px solid rgba(255,249,236,.2)' }}>
@@ -582,9 +583,9 @@ function ChristmasLanding({ onStart }: { onStart: () => void }) {
                 ['Do I pay before I hear it?', 'No. You receive a free 20-second audio preview made from your answers. You pay $50 only if you choose to unlock the full song.'],
                 ['What arrives after I buy?', 'The email address you enter receives an email with your song page. The page includes the full song player, lyrics, a shareable link, and an MP3 download.'],
                 ['Can I email it directly to the person as a surprise?', 'You can forward the song page link or download the MP3 and email it yourself. Direct delivery from Studio to a recipient with your personal note is not available yet.'],
-                ['Does the gift include custom artwork or a finished music video?', 'The song page has a designed playback experience and an animated lyric screen you can play and screen-record. It does not currently create a personalized cover image or export a finished video file. We agree the final gift should feel more like a polished keepsake; that visual gift package still needs to be built.'],
-                ['Can I make a family album or soundtrack?', 'We’re planning a Christmas-morning family album: 3 songs for $99, 5 for $149, or up to 7 for $199. The planned gift includes custom family album artwork, a web page to play the collection, and downloadable songs. These tiers are not available to purchase yet; today, the website offers one personalized song for $50.'],
-                ['Do I need to install an app?', 'No. Make a Song About You is a website/platform you can open in a browser on your phone or computer. There is no separate native app to install.'],
+                ['Does the gift include artwork or a music video?', 'The 3-, 5-, and 7-song family albums include personalized downloadable cover artwork and a page to play and download each track. The one-song gift includes its song page and MP3, but not album artwork. The lyric screen can be played and screen-recorded; it does not export a finished video file.'],
+                ['Can I make a family album or soundtrack?', 'Yes. After you hear your free preview, choose 3 songs for $99, 5 for $149, or up to 7 for $199. The album includes custom family artwork, one web page to play the full collection, and downloadable MP3s. One song is still available for $50.'],
+                ['Do I need to install an app?', 'No. This is a website/platform you open in a browser on your phone or computer. There is no separate app to install.'],
               ].map(([question, answer]) => (
                 <details key={question} style={{ background: 'rgba(255,249,236,.06)', border: '1px solid rgba(255,249,236,.18)', borderRadius: 14, padding: '18px 20px' }}>
                   <summary style={{ cursor: 'pointer', color: '#FFF9EC', fontWeight: 750, lineHeight: 1.5 }}>{question}</summary>
@@ -975,6 +976,7 @@ function QuestionsStep({ answers, set, onBack, onNext, isChristmas = false }: { 
       </Crd>
       <Crd><Lbl>A favorite memory together</Lbl><Txta placeholder='e.g. "That rainy trip where everything went wrong and we laughed the whole time."' value={answers.favorite_memory || ''} onChange={e => set('favorite_memory', e.target.value)} maxLength={200} /></Crd>
       {isChristmas && <Crd><Lbl req>A Christmas memory or tradition to weave in</Lbl><Txta placeholder='The dinner everyone makes, the song you always play, or a moment you still talk about…' value={answers.christmas_memory || ''} onChange={e => set('christmas_memory', e.target.value)} maxLength={300} /><div style={{ textAlign: 'right', fontSize: 12, color: G.muted, marginTop: 6 }}>{(answers.christmas_memory || '').length}/300</div></Crd>}
+      {isChristmas && <Crd><Lbl>Family name for the album cover (optional)</Lbl><Inp placeholder='e.g. The Johnson Family' value={answers.family_album_name || ''} onChange={e => set('family_album_name', e.target.value)} /></Crd>}
       <Crd><Lbl>Something funny or endearing about them</Lbl><Txta placeholder='e.g. "They think they can parallel park but it takes 11 attempts every time."' value={answers.something_funny || ''} onChange={e => set('something_funny', e.target.value)} maxLength={200} style={{ minHeight: 80 }} /></Crd>
       <Crd><Lbl>Their catchphrase or go-to saying</Lbl><Inp placeholder='"It is what it is." or "Everything happens for a reason."' value={answers.catchphrase || ''} onChange={e => set('catchphrase', e.target.value)} /></Crd>
       <Crd><Lbl>Their hobby or biggest passion</Lbl><Inp placeholder="Watches every F1 race, obsessed with sourdough, runs marathons…" value={answers.hobby || ''} onChange={e => set('hobby', e.target.value)} /></Crd>
@@ -1063,7 +1065,7 @@ function ReviewStep({ answers, email, setEmail, onBack, onGenerate, onTestGenera
     ['Funny', answers.something_funny || '—'], ['Catchphrase', answers.catchphrase || '—'],
     ['Hobby', answers.hobby || '—'], ['Place', answers.city || '—'],
   ]
-  if (isChristmas) personalRows.splice(7, 0, ['Christmas memory', answers.christmas_memory])
+  if (isChristmas) personalRows.splice(7, 0, ['Christmas memory', answers.christmas_memory], ['Album cover name', answers.family_album_name || '—'])
   const brandRows = [
     ['Brand', answers.brand_name], ['Industry', answers.brand_industry],
     ['What they do', answers.brand_what], ['Genre', GENRE_LABELS[answers.genre]],
@@ -1537,11 +1539,18 @@ function PreviewStep({ preview, isBrand, regenLoading, checkoutLoading, onRegen,
   regenLoading: boolean
   checkoutLoading: boolean
   onRegen: () => void
-  onCheckout: () => void
+  onCheckout: (albumTrackCount?: number) => void
   onBack: () => void
   priceDisplay?: string
   isChristmas?: boolean
 }) {
+  const [albumTrackCount, setAlbumTrackCount] = useState(1)
+  const albumTiers = [
+    { count: 1, price: 50, name: 'One song', detail: 'A personalized Christmas song' },
+    { count: 3, price: 99, name: '3-song album', detail: 'A family tradition collection' },
+    { count: 5, price: 149, name: '5-song album', detail: 'The full Christmas-morning set' },
+    { count: 7, price: 199, name: '7-song album', detail: 'The complete family soundtrack' },
+  ]
   const displayName = preview.recipient_name
   const accentColor = isBrand ? G.navy : G.coral
   const gc = GENRE_COLORS[preview.genre] || GENRE_COLORS['70s_love_song']
@@ -1645,9 +1654,27 @@ function PreviewStep({ preview, isBrand, regenLoading, checkoutLoading, onRegen,
           </button>
         </div>
 
+        {isChristmas && !isIOSApp() && (
+          <section aria-label="Choose your Christmas music gift" style={{ background: G.white, border: `2px solid ${G.border}`, borderRadius: 22, padding: 22, margin: '0 0 18px' }}>
+            <h2 style={{ fontFamily: "'Fraunces',serif", fontSize: 26, margin: '0 0 7px', color: G.ink }}>Make it a Christmas-morning album</h2>
+            <p style={{ color: G.muted, fontSize: 13, lineHeight: 1.6, margin: '0 0 16px' }}>Your preview becomes track one. The rest are written around different family memories. Each album includes custom cover art, one page to play the collection, and downloadable songs.</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(135px,1fr))', gap: 10 }}>
+              {albumTiers.map(tier => (
+                <button key={tier.count} type="button" onClick={() => setAlbumTrackCount(tier.count)} aria-pressed={albumTrackCount === tier.count}
+                  style={{ textAlign: 'left', cursor: 'pointer', padding: 14, borderRadius: 15, border: `2px solid ${albumTrackCount === tier.count ? '#17382C' : G.border}`, background: albumTrackCount === tier.count ? '#F1E8D5' : '#fff', color: G.ink }}>
+                  <span style={{ display: 'block', fontWeight: 800, fontSize: 14 }}>{tier.name}</span>
+                  <span style={{ display: 'block', fontSize: 12, lineHeight: 1.4, color: G.muted, marginTop: 5 }}>{tier.detail}</span>
+                  <span style={{ display: 'block', fontSize: 20, fontWeight: 900, marginTop: 9 }}>${tier.price}</span>
+                </button>
+              ))}
+            </div>
+            {albumTrackCount > 1 && <p style={{ color: G.muted, fontSize: 12, lineHeight: 1.5, margin: '13px 0 0' }}>Album tracks and artwork are created after checkout. We’ll email you the finished album page when it’s ready.</p>}
+          </section>
+        )}
+
         <button
           className="pill"
-          onClick={onCheckout}
+          onClick={() => onCheckout(isChristmas ? albumTrackCount : 1)}
           disabled={checkoutLoading}
           style={{
             width: '100%',
@@ -1662,7 +1689,26 @@ function PreviewStep({ preview, isBrand, regenLoading, checkoutLoading, onRegen,
             boxShadow: checkoutLoading ? 'none' : `0 6px 24px ${isBrand ? 'rgba(27,42,74,0.35)' : 'rgba(255,107,107,0.4)'}`,
           }}
         >
-          {checkoutLoading ? 'Starting checkout…' : `✦ Unlock the Full Song — ${priceDisplay}`}
+          {checkoutLoading ? 'Starting checkout…' : isChristmas && albumTrackCount > 1 ? '✦ Get ' + albumTrackCount + ' songs — 
+        </button>
+
+        <p style={{ textAlign: 'center', fontSize: 13, color: G.muted, marginTop: 12, lineHeight: 1.5 }}>
+          Unlocks the full-length audio · delivered to your email · {isIOSApp() ? 'secure payment via Apple' : 'secure checkout via Stripe'}
+        </p>
+        <p style={{ textAlign: 'center', fontSize: 12, color: G.muted, marginTop: 6, lineHeight: 1.5 }}>
+          Previews are saved for 7 days, then automatically cleaned up.
+        </p>
+
+        <div style={{ textAlign: 'center', marginTop: 24 }}>
+          <button onClick={onBack} style={{ background: 'none', border: 'none', color: G.muted, fontSize: 13, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
+            ← Back to answers
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+ + albumTiers.find(t => t.count === albumTrackCount)?.price : `✦ Unlock the Full Song — ${priceDisplay}`}
         </button>
 
         <p style={{ textAlign: 'center', fontSize: 13, color: G.muted, marginTop: 12, lineHeight: 1.5 }}>

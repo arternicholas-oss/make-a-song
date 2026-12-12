@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   // Find order by session_id
   const { data: order } = await supabaseAdmin
     .from('orders')
-    .select('id, paid')
+    .select('id, paid, status, answers')
     .eq('session_id', sessionId)
     .single()
 
@@ -20,17 +20,26 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ songId: null })
   }
 
-  // Check if song has been generated
+  const albumTrackCount = Number((order.answers as any)?.album_track_count || 1)
+  if (albumTrackCount > 1) {
+    const { data: songs = [] } = await supabaseAdmin
+      .from('songs').select('song_id').eq('order_id', order.id)
+    const ready = order.status === 'completed' && songs.length >= albumTrackCount
+    return NextResponse.json({
+      songId: null,
+      albumUrl: ready ? `/album/${order.id}` : null,
+      albumTrackCount,
+      tracksReady: songs.length,
+      status: order.status,
+    })
+  }
+
   const { data: song } = await supabaseAdmin
-    .from('songs')
-    .select('song_id, audio_url')
+    .from('songs').select('song_id, audio_url')
     .eq('order_id', order.id)
     .order('created_at', { ascending: false })
     .limit(1)
     .single()
 
-  return NextResponse.json({
-    songId: song?.song_id || null,
-    audioUrl: song?.audio_url || null,
-  })
+  return NextResponse.json({ songId: song?.song_id || null, audioUrl: song?.audio_url || null })
 }

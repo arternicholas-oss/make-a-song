@@ -74,7 +74,12 @@ export async function POST(req: NextRequest) {
     const isChristmas = !isBrand
       && preview.occasion === 'christmas'
       && (preview.answers as any)?.campaign === 'christmas-2026'
-    const amountCents = isChristmas ? 5000 : 1499
+    const requestedAlbumTrackCount = Number(body?.albumTrackCount || 1)
+    if (isChristmas && ![1, 3, 5, 7].includes(requestedAlbumTrackCount)) {
+      return NextResponse.json({ error: 'Choose a 1, 3, 5, or 7 song package' }, { status: 400 })
+    }
+    const albumTrackCount = isChristmas ? requestedAlbumTrackCount : 1
+    const amountCents = isChristmas ? ({ 1: 5000, 3: 9900, 5: 14900, 7: 19900 } as Record<number, number>)[albumTrackCount] : 1499
     const returnPath = isChristmas ? '/christmas' : '/'
     const recipientName = isBrand
       ? (preview.answers as any).brand_name
@@ -94,7 +99,7 @@ export async function POST(req: NextRequest) {
           genre: preview.genre,
           tone: isBrand ? null : preview.tone,
           brand_tone: isBrand ? preview.brand_tone : null,
-          answers: preview.answers,
+          answers: { ...(preview.answers as Record<string, unknown>), album_track_count: albumTrackCount },
           is_brand: isBrand,
         },
         { onConflict: 'session_id' }
@@ -111,7 +116,10 @@ export async function POST(req: NextRequest) {
         {
           price_data: {
             currency: 'usd',
-            product: process.env.STRIPE_PRODUCT_ID || '',
+            product_data: {
+              name: albumTrackCount > 1 ? `Christmas family album · ${albumTrackCount} songs` : 'Personalized Christmas song',
+              description: albumTrackCount > 1 ? 'Custom family Christmas album with cover artwork and downloadable songs' : 'A personalized Christmas song',
+            },
             unit_amount: amountCents,
           },
           quantity: 1,
@@ -129,6 +137,7 @@ export async function POST(req: NextRequest) {
         recipient_name: recipientName || '',
         is_brand: isBrand ? 'true' : 'false',
         campaign: isChristmas ? 'christmas-2026' : 'standard',
+        album_track_count: String(albumTrackCount),
       },
       success_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/success?session_id=${sessionId}&preview_id=${previewId}`,
       cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}${returnPath}?session_id=${sessionId}&preview_id=${previewId}&cancelled=true`,

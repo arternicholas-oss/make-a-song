@@ -80,6 +80,11 @@ export async function POST(req: NextRequest) {
       .eq('id', order.id)
 
     // Email customer.
+    const albumTrackCount = Number((order.answers as any)?.album_track_count || 1)
+    const isChristmas = order.occasion === 'christmas' && (order.answers as any)?.campaign === 'christmas-2026'
+    const refundAmount = isChristmas
+      ? ({ 1: 50, 3: 99, 5: 149, 7: 199 } as Record<number, number>)[albumTrackCount] || 50
+      : 14.99
     if (order.email) {
       try {
         await resend.emails.send({
@@ -88,7 +93,7 @@ export async function POST(req: NextRequest) {
           subject: 'Your refund is on its way',
           html: `<div style="font-family:'DM Sans',Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#FFF9F0;color:#1a1410;">
             <h1 style="font-size:26px;margin:0 0 16px;">Your refund is processing</h1>
-            <p style="font-size:16px;line-height:1.6;color:#1a1410;">We've just refunded your order in full ($14.99). It'll land back on your card in 5–10 business days.</p>
+            <p style="font-size:16px;line-height:1.6;color:#1a1410;">We've just refunded your order in full ($${refundAmount.toFixed(2)}). It'll land back on your card in 5–10 business days.</p>
             ${reason ? `<p style="font-size:14px;color:#9A8F88;">Reason: ${htmlEscape(reason)}</p>` : ''}
             <p style="font-size:14px;color:#9A8F88;margin-top:24px;">If you have any questions, just reply to this email.</p>
             <p style="font-size:12px;color:#9A8F88;margin-top:32px;">— Make a Song About You</p>

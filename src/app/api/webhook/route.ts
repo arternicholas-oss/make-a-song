@@ -58,12 +58,37 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 })
     }
 
+    const albumTrackCount = Number(session.metadata?.album_track_count || 1)
+
     // ─── PREVIEW-FIRST FLOW ──────────────────────────────────────────────────
     // If this order came from a preview, promote the preview into a song
     // directly (no regeneration; the user already approved the audio).
     if (previewId) {
-      const promoted = await promotePreviewToSong(previewId, order.id, order.email || undefined)
+      const promoted = await promotePreviewToSong(previewId, order.id, order.email || undefined, albumTrackCount === 1)
       if (promoted.ok) {
+        if (albumTrackCount > 1) {
+          await supabaseAdmin.from('orders').update({
+            status: 'generating',
+            generation_started_at: new Date().toISOString(),
+          }).eq('id', order.id)
+          const appUrl = process.env.NEXT_PUBLIC_APP_URL
+          const internalSecret = process.env.INTERNAL_API_SECRET || process.env.REFUND_ADMIN_TOKEN || ''
+          if (appUrl && internalSecret) {
+            fetch(`${appUrl}/api/generate-album`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-internal-secret': internalSecret },
+              body: JSON.stringify({ orderId: order.id }),
+            }).catch(err => console.error('[webhook] album generation trigger failed:', err))
+          } else {
+            console.error('[webhook] album generation cannot start: missing app URL or internal secret')
+          }
+          serverCapture(sessionId, EVT.CHECKOUT_COMPLETED, {
+            preview_id: previewId, song_id: promoted.songId, album_track_count: albumTrackCount, flow: 'preview_album',
+          })
+          await flushServer()
+          return NextResponse.json({ received: true, songId: promoted.songId, albumTrackCount, flow: 'preview_album' })
+        }
+
         await supabaseAdmin
           .from('orders')
           .update({
@@ -172,7 +197,8 @@ export async function POST(req: NextRequest) {
 async function promotePreviewToSong(
   previewId: string,
   orderId: string,
-  email: string | undefined
+  email: string | undefined,
+  sendEmail = true
 ): Promise<{ ok: true; songId: string } | { ok: false; error: string }> {
   const { data: preview, error: fetchErr } = await supabaseAdmin
     .from('previews')
@@ -236,17 +262,16 @@ async function promotePreviewToSong(
     .update({ purchased: true, promoted_song_id: songId })
     .eq('preview_id', previewId)
 
-  // Fire the post-purchase email (fire-and-forget so webhook stays fast).
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL
-  const internalSecret = process.env.INTERNAL_API_SECRET || process.env.REFUND_ADMIN_TOKEN || ''
-  fetch(`${appUrl}/api/email/song-ready`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-internal-secret': internalSecret,
-    },
-    body: JSON.stringify({ songId }),
-  }).catch(err => console.error('[webhook] email trigger failed:', err))
+  // The single-song email is skipped for albums; the album job emails once every track is ready.
+  if (sendEmail) {
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL
+    const internalSecret = process.env.INTERNAL_API_SECRET || process.env.REFUND_ADMIN_TOKEN || ''
+    fetch(`${appUrl}/api/email/song-ready`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-internal-secret': internalSecret },
+      body: JSON.stringify({ songId }),
+    }).catch(err => console.error('[webhook] email trigger failed:', err))
+  }
 
   return { ok: true, songId }
 }

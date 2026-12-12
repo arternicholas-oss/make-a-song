@@ -61,6 +61,7 @@ export function buildPersonalPrompt(a: PersonalAnswers): string {
   const details = [
     `Recipient: ${a.recipient_name}`,
     a.sender_name       ? `Written by: ${a.sender_name}` : null,
+    a.family_album_name ? `Family album name: ${a.family_album_name}` : null,
     `Occasion: ${a.occasion.replace(/_/g, ' ')}`,
     `Relationship: ${a.relationship}`,
     `Three words that describe them: ${[a.word1, a.word2, a.word3].filter(Boolean).join(', ')}`,
