@@ -513,8 +513,8 @@ function NavRow({ onBack, onNext, label = 'Continue →', disabled }: { onBack: 
 // ─── LANDING ──────────────────────────────────────────────────────────────────
 function ChristmasLanding({ onStart }: { onStart: () => void }) {
   const demos = [
-    { title: 'Tamales on Christmas Eve', subtitle: 'A fictional family story · San Antonio', details: 'Tía Rosa teaches Mateo and Sofia to fold tamales while the cousins crowd into the kitchen. A warm Latin-soul family anthem turns their Christmas Eve ritual into a song.', image: '/images/holiday/family-album-story.jpg', link: 'https://suno.com/song/19d86785-f0c8-44c6-8b53-b9edb2865c0b' },
-    { title: 'Christmas in Apartment 5B', subtitle: 'A fictional couple · their first Christmas at home', details: 'Mina and Evan unpack the lights, drink from mismatched mugs, and rescue Evan’s slightly burned pie. An intimate indie-pop duet about making a new tradition together.', image: '/images/holiday/first-christmas-together.jpg', link: 'https://suno.com/song/263e2823-81d6-4443-b9c1-05aa9481a591' },
+    { title: 'Tamales on Christmas Eve', subtitle: 'A fictional family story · San Antonio', details: 'Tía Rosa teaches Mateo and Sofia to fold tamales while the cousins crowd into the kitchen. A warm Latin-soul family anthem turns their Christmas Eve ritual into a song.', image: '/images/holiday/family-album-story.jpg', audioId: '19d86785-f0c8-44c6-8b53-b9edb2865c0b' },
+    { title: 'Christmas in Apartment 5B', subtitle: 'A fictional couple · their first Christmas at home', details: 'Mina and Evan unpack the lights, drink from mismatched mugs, and rescue Evan’s slightly burned pie. An intimate indie-pop duet about making a new tradition together.', image: '/images/holiday/first-christmas-together.jpg', audioId: '263e2823-81d6-4443-b9c1-05aa9481a591' },
   ]
 
   return (
@@ -559,7 +559,7 @@ function ChristmasLanding({ onStart }: { onStart: () => void }) {
             {demos.map((demo) => (
               <article key={demo.title} style={{ overflow: 'hidden', borderRadius: 18, background: '#F8F0DF', color: '#1C2D26' }}>
                 <img src={demo.image} alt={demo.subtitle} style={{ width: '100%', height: 230, objectFit: 'cover' }} />
-                <div style={{ padding: 22 }}><small style={{ color: '#9A7132', fontWeight: 800, textTransform: 'uppercase' }}>{demo.subtitle}</small><h3 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 25 }}>{demo.title}</h3><p style={{ lineHeight: 1.7 }}>{demo.details}</p><a href={demo.link} target="_blank" rel="noreferrer" style={{ color: '#17382C', fontWeight: 800 }}>Listen to the sample ↗</a></div>
+                <div style={{ padding: 22 }}><small style={{ color: '#9A7132', fontWeight: 800, textTransform: 'uppercase' }}>{demo.subtitle}</small><h3 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 25 }}>{demo.title}</h3><p style={{ lineHeight: 1.7 }}>{demo.details}</p><div style={{ overflow: 'hidden', borderRadius: 12, border: '1px solid rgba(23,56,44,.14)', background: '#fff' }}><iframe title={`Play ${demo.title}`} src={`https://suno.com/embed/${demo.audioId}`} width="100%" height="120" frameBorder="0" style={{ display: 'block', border: 0 }} allow="autoplay; encrypted-media" loading="lazy" /></div></div>
               </article>
             ))}
           </div>
