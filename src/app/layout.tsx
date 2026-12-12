@@ -4,6 +4,7 @@ import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistratio
 import { PostHogProvider } from '@/components/PostHogProvider'
 import { SiteFooter } from '@/components/SiteFooter'
 import { CapacitorNativeInit } from '@/components/CapacitorNativeInit'
+import { MetaPixel } from '@/components/MetaPixel'
 
 export const metadata: Metadata = {
   title: 'Make a Song About You — Personalized Songs Made From Your Story',
@@ -63,6 +64,7 @@ export default function RootLayout({
       </head>
       <body className="bg-cream min-h-screen font-sans">
         <PostHogProvider>
+          <MetaPixel />
           {children}
           <SiteFooter />
         </PostHogProvider>
