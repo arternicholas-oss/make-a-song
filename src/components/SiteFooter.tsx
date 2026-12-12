@@ -1,10 +1,17 @@
+'use client'
+
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 /**
  * Minimal global footer — legal links + contact. Lives in root layout so it
  * appears on every page, including the conversion funnel.
  */
 export function SiteFooter() {
+  const pathname = usePathname()
+  // The Christmas campaign has its own dark, campaign-matched footer.
+  if (pathname === '/christmas') return null
+
   return (
     <footer
       style={{

@@ -14,13 +14,18 @@ export const metadata: Metadata = {
     url: 'https://www.makeasongaboutyou.com/christmas',
     siteName: 'Make a Song About You',
     type: 'website',
-    images: ['/og-image.png'],
+    images: [{
+      url: '/images/holiday/family-song-gift.jpg',
+      width: 1536,
+      height: 1024,
+      alt: 'A family sharing a personal Christmas song together',
+    }],
   },
   twitter: {
     card: 'summary_large_image',
     title,
     description,
-    images: ['/og-image.png'],
+    images: ['/images/holiday/family-song-gift.jpg'],
   },
 }
 

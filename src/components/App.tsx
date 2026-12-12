@@ -303,7 +303,7 @@ export default function App({ campaign }: { campaign?: 'christmas' }) {
               audioUrl: data.song.audio_url,
               songId: data.songId,
             })
-            setStep('result')
+            setStep('song')
           } catch {
             alert('Something went wrong generating your song.')
             setStep('preview')
@@ -513,71 +513,132 @@ function NavRow({ onBack, onNext, label = 'Continue →', disabled }: { onBack: 
 // ─── LANDING ──────────────────────────────────────────────────────────────────
 function ChristmasLanding({ onStart }: { onStart: () => void }) {
   const steps = [
-    ['01', 'Tell us their story', 'Share the details, traditions, and little things only you know.'],
-    ['02', 'Hear a free preview', 'We turn those details into original lyrics and a personalized song preview.'],
-    ['03', 'Keep the full song', 'If it feels right, unlock the full track and share it with them.'],
+    { n: '01', title: 'Tell us who it’s for', text: 'Share their name, the people they love, a favorite memory, and the little Christmas details that make it theirs.', icon: '✦' },
+    { n: '02', title: 'Choose the sound', text: 'Pick a genre and feeling. We shape the lyrics and music around the story you share.', icon: '♫' },
+    { n: '03', title: 'Preview before you pay', text: 'Hear a free 20-second preview. Keep the full song for $50 only if it feels right.', icon: '▶' },
+  ]
+  const demos = [
+    { title: 'Tamales on Christmas Eve', subtitle: 'A fictional family story · San Antonio', details: 'Tía Rosa teaches Mateo and Sofia to fold tamales while the cousins crowd into the kitchen. The song turns their noisy Christmas Eve ritual into a warm Latin-soul family anthem.', style: 'Latin soul · family tradition', image: '/images/holiday/family-album-story.jpg', link: 'https://suno.com/song/19d86785-f0c8-44c6-8b53-b9edb2865c0b', listen: 'Listen to the sample' },
+    { title: 'Christmas in Apartment 5B', subtitle: 'A fictional couple · their first Christmas at home', details: 'Mina and Evan unpack the lights, drink from mismatched mugs, and rescue Evan’s slightly burned pie. An intimate indie-pop duet about making a new tradition together.', style: 'Indie pop · first Christmas together', image: '/images/holiday/first-christmas-together.jpg', link: 'https://suno.com/song/263e2823-81d6-4443-b9c1-05aa9481a591', listen: 'Listen to the sample' },
   ]
 
   return (
-    <main style={{ minHeight: '100vh', background: '#102F27', color: '#F8F3E8', overflow: 'hidden' }}>
-      <div style={{ position: 'relative', maxWidth: 1160, margin: '0 auto', padding: '24px 28px 84px' }}>
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '8px 0 28px', borderBottom: '1px solid rgba(248,243,232,.18)' }}>
-          <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' }}>Make a Song About You</div>
-          <div style={{ fontSize: 12, color: '#D8CBA8', letterSpacing: '.08em', textTransform: 'uppercase' }}>A holiday original</div>
+    <main className="xmas-page" style={{ minHeight: '100vh', background: '#112A24', color: '#FFF9EC', overflow: 'hidden' }}>
+      <style>{`
+        .xmas-page * { box-sizing: border-box; }
+        .xmas-wrap { width: min(1160px, 100% - 48px); margin: 0 auto; }
+        .xmas-eyebrow { color: #E7C887; font-size: 11px; letter-spacing: .19em; text-transform: uppercase; font-weight: 800; }
+        .xmas-display { font-family: 'Fraunces', Georgia, serif; letter-spacing: -.045em; }
+        .xmas-button { transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+        .xmas-button:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(0,0,0,.3); }
+        .xmas-reveal { animation: xmas-rise .8s both; }
+        .xmas-delay { animation-delay: .14s; }
+        .xmas-delay2 { animation-delay: .28s; }
+        .xmas-photo { overflow: hidden; }
+        .xmas-photo img { transition: transform 1s cubic-bezier(.2,.65,.3,1); }
+        .xmas-photo:hover img { transform: scale(1.035); }
+        @keyframes xmas-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes xmas-glow { 0%,100% { opacity: .45; transform: scale(.96); } 50% { opacity: .8; transform: scale(1.04); } }
+        @media (max-width: 760px) {
+          .xmas-wrap { width: min(100% - 32px, 560px); }
+          .xmas-hero { grid-template-columns: 1fr !important; padding-top: 48px !important; }
+          .xmas-hero-art { min-height: 360px !important; }
+          .xmas-grid { grid-template-columns: 1fr !important; }
+          .xmas-album { grid-template-columns: 1fr !important; }
+          .xmas-header-note { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .xmas-reveal, .xmas-button, .xmas-photo img { animation: none !important; transition: none !important; }
+        }
+      `}</style>
+
+      <div className="xmas-wrap">
+        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '22px 0', borderBottom: '1px solid rgba(255,249,236,.18)' }}>
+          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.11em', textTransform: 'uppercase' }}>Make a Song About You</div>
+          <div className="xmas-header-note" style={{ color: '#D8CBA8', fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase' }}>A Christmas gift with a story inside</div>
         </header>
 
-        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,390px),1fr))', alignItems: 'center', gap: 'clamp(36px,7vw,96px)', padding: 'clamp(50px,8vw,100px) 0 74px' }}>
-          <div>
-            <div style={{ color: '#D9B975', fontSize: 12, fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', marginBottom: 22 }}>The gift that sounds like them</div>
-            <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(42px,7vw,76px)', fontWeight: 700, lineHeight: 1.02, letterSpacing: '-.035em', margin: '0 0 22px', maxWidth: 670 }}>
-              Give them a Christmas song made from <span style={{ color: '#E4C482', fontStyle: 'italic' }}>your story.</span>
-            </h1>
-            <p style={{ fontSize: 18, lineHeight: 1.7, color: 'rgba(248,243,232,.77)', maxWidth: 560, margin: '0 0 30px' }}>
-              Their name, your memories, the traditions that feel like home—woven into an original song they can hear again every Christmas.
-            </p>
-            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 20 }}>
-              <button className="pill" onClick={onStart} style={{ background: '#E4C482', color: '#172A23', border: 0, borderRadius: 99, padding: '17px 30px', fontSize: 16, fontWeight: 800, cursor: 'pointer', boxShadow: '0 10px 34px rgba(0,0,0,.22)' }}>Create their song <span aria-hidden="true">→</span></button>
-              <div style={{ fontSize: 14, color: 'rgba(248,243,232,.72)' }}><strong style={{ color: '#F8F3E8', fontSize: 20 }}>$50</strong> <span style={{ marginLeft: 6 }}>one-time</span></div>
+        <section className="xmas-hero" style={{ display: 'grid', gridTemplateColumns: '1.03fr .97fr', alignItems: 'center', gap: 44, padding: 'clamp(52px,8vw,100px) 0 92px' }}>
+          <div className="xmas-reveal" style={{ position: 'relative', zIndex: 1 }}>
+            <div className="xmas-eyebrow" style={{ marginBottom: 20 }}>A gift made from your memories</div>
+            <h1 className="xmas-display" style={{ fontSize: 'clamp(46px,7vw,82px)', lineHeight: '.98', fontWeight: 700, margin: '0 0 22px', maxWidth: 660 }}>Their Christmas.<br /><span style={{ color: '#E7C887', fontStyle: 'italic' }}>Their story.</span><br />Their own song.</h1>
+            <p style={{ color: 'rgba(255,249,236,.78)', fontSize: 17, lineHeight: 1.75, maxWidth: 540, margin: '0 0 30px' }}>Give someone a song that knows why their Christmas matters: the people, traditions, and small moments you would never find in a generic holiday playlist.</p>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 18, marginBottom: 16 }}>
+              <button className="xmas-button" onClick={onStart} style={{ background: '#E7C887', color: '#172B24', border: 0, borderRadius: 999, padding: '17px 26px', fontSize: 15, fontWeight: 800, cursor: 'pointer', boxShadow: '0 8px 28px rgba(0,0,0,.22)' }}>Create their song <span aria-hidden="true">→</span></button>
+              <div><strong style={{ fontSize: 22 }}>$50</strong><span style={{ color: 'rgba(255,249,236,.68)', fontSize: 13, marginLeft: 7 }}>one-time</span></div>
             </div>
-            <p style={{ fontSize: 13, lineHeight: 1.7, color: 'rgba(248,243,232,.62)' }}>Hear a free 20-second audio preview first. Pay only if you want the full song. No account or subscription.</p>
+            <p style={{ color: 'rgba(255,249,236,.64)', fontSize: 12, lineHeight: 1.7, margin: 0 }}>Free 20-second audio preview first · No account · Pay only if you want the full song</p>
           </div>
 
-          <div aria-label="Illustration of a personalized holiday song sleeve" role="img" style={{ position: 'relative', minHeight: 390, display: 'grid', placeItems: 'center' }}>
-            <div style={{ position: 'absolute', inset: '8% 5%', borderRadius: '50%', background: 'radial-gradient(circle,rgba(228,196,130,.18),transparent 68%)' }} />
-            <div style={{ position: 'relative', width: 'min(100%,380px)', aspectRatio: '0.88', borderRadius: 20, padding: 24, background: 'linear-gradient(155deg,#F6F0E2,#D8CBA8)', color: '#17372D', boxShadow: '0 28px 80px rgba(0,0,0,.35)', transform: 'rotate(2deg)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, letterSpacing: '.16em', textTransform: 'uppercase', fontWeight: 800 }}><span>Original · 2026</span><span>Side A</span></div>
-              <div style={{ position: 'absolute', top: '19%', left: '50%', transform: 'translateX(-50%)', width: '68%', aspectRatio: '1', borderRadius: '50%', background: 'repeating-radial-gradient(circle,#18372e 0 2px,#10281f 3px 5px)', boxShadow: '0 12px 26px rgba(0,0,0,.18)', display: 'grid', placeItems: 'center' }}>
-                <div style={{ width: '31%', aspectRatio: '1', borderRadius: '50%', background: '#D9B975', display: 'grid', placeItems: 'center', textAlign: 'center', fontSize: 9, lineHeight: 1.2, fontWeight: 800, letterSpacing: '.08em', color: '#23382F' }}>MADE<br />FOR<br />YOU</div>
-              </div>
-              <div style={{ position: 'absolute', left: 24, right: 24, bottom: 24, borderTop: '1px solid rgba(23,55,45,.25)', paddingTop: 16 }}>
-                <div style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(25px,4vw,34px)', lineHeight: 1.04, fontWeight: 700 }}>Christmas,<br />just like home.</div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, fontSize: 10, letterSpacing: '.12em', textTransform: 'uppercase', color: '#5E6A5C' }}><span>A song built from your memories</span><span>♪</span></div>
+          <div className="xmas-hero-art xmas-reveal xmas-delay" style={{ position: 'relative', minHeight: 500, display: 'grid', placeItems: 'center' }}>
+            <div style={{ position: 'absolute', width: '88%', aspectRatio: '1', borderRadius: '50%', background: 'radial-gradient(circle,rgba(231,200,135,.2),transparent 68%)', animation: 'xmas-glow 6s ease-in-out infinite' }} />
+            <div className="xmas-photo" style={{ position: 'relative', width: 'min(100%,510px)', aspectRatio: '.93', borderRadius: '48% 48% 20px 20px', boxShadow: '0 30px 80px rgba(0,0,0,.4)', transform: 'rotate(1deg)' }}>
+              <img src="/images/holiday/family-song-gift.jpg" alt="A multigenerational family sharing a quiet moment and headphones at Christmas" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center' }} />
+              <div style={{ position: 'absolute', inset: '42% 0 0', background: 'linear-gradient(transparent,rgba(10,28,23,.88))' }} />
+              <div style={{ position: 'absolute', left: 26, right: 26, bottom: 24 }}>
+                <div className="xmas-eyebrow" style={{ fontSize: 9, marginBottom: 8 }}>For the people who make it feel like home</div>
+                <div className="xmas-display" style={{ fontSize: 'clamp(27px,4vw,40px)', lineHeight: 1.04 }}>A memory, made<br />into music.</div>
               </div>
             </div>
-            <div style={{ position: 'absolute', right: '1%', bottom: '5%', background: '#F8F3E8', color: '#17372D', borderRadius: 14, padding: '14px 18px', boxShadow: '0 14px 40px rgba(0,0,0,.24)', transform: 'rotate(-3deg)' }}>
-              <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', color: '#718071' }}>Preview first</div>
-              <div style={{ fontSize: 14, fontWeight: 700, marginTop: 3 }}>No charge until you keep it</div>
+            <div style={{ position: 'absolute', right: '-1%', bottom: '7%', maxWidth: 230, background: '#FFF9EC', color: '#19352A', borderRadius: 14, padding: '14px 17px', boxShadow: '0 18px 46px rgba(0,0,0,.32)', transform: 'rotate(-3deg)' }}>
+              <div style={{ fontSize: 9, color: '#7D735E', fontWeight: 800, letterSpacing: '.13em', textTransform: 'uppercase' }}>Hear it before you decide</div>
+              <div style={{ fontSize: 13, fontWeight: 700, marginTop: 5 }}>A real preview, made from their details.</div>
             </div>
           </div>
         </section>
 
-        <section aria-label="How it works" style={{ borderTop: '1px solid rgba(248,243,232,.18)', paddingTop: 30 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 16 }}>
-            {steps.map(([number, title, description]) => (
-              <article key={number} style={{ border: '1px solid rgba(248,243,232,.18)', background: 'rgba(248,243,232,.045)', borderRadius: 18, padding: 22 }}>
-                <div style={{ color: '#D9B975', fontSize: 11, fontWeight: 800, letterSpacing: '.14em', marginBottom: 14 }}>{number}</div>
-                <h2 style={{ fontFamily: "'Fraunces',serif", fontSize: 20, margin: '0 0 8px' }}>{title}</h2>
-                <p style={{ color: 'rgba(248,243,232,.7)', fontSize: 14, lineHeight: 1.6, margin: 0 }}>{description}</p>
-              </article>
-            ))}
+        <section aria-labelledby="xmas-how" style={{ padding: '0 0 92px' }}>
+          <div style={{ textAlign: 'center', marginBottom: 34 }}>
+            <div className="xmas-eyebrow" style={{ marginBottom: 12 }}>Simple to make. Personal to give.</div>
+            <h2 id="xmas-how" className="xmas-display" style={{ fontSize: 'clamp(32px,5vw,48px)', lineHeight: 1.08, margin: 0 }}>Three steps to their Christmas song</h2>
+          </div>
+          <div className="xmas-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
+            {steps.map((s, i) => <article key={s.n} className={`xmas-reveal ${i === 1 ? 'xmas-delay' : i === 2 ? 'xmas-delay2' : ''}`} style={{ minHeight: 208, border: '1px solid rgba(255,249,236,.17)', background: 'linear-gradient(145deg,rgba(255,249,236,.085),rgba(255,249,236,.025))', borderRadius: 18, padding: 24 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 23 }}><span style={{ color: '#E7C887', fontSize: 11, letterSpacing: '.14em', fontWeight: 800 }}>{s.n} / 03</span><span aria-hidden="true" style={{ color: '#E7C887', fontSize: 21 }}>{s.icon}</span></div>
+              <h3 className="xmas-display" style={{ fontSize: 23, margin: '0 0 10px' }}>{s.title}</h3>
+              <p style={{ color: 'rgba(255,249,236,.7)', fontSize: 13, lineHeight: 1.7, margin: 0 }}>{s.text}</p>
+            </article>)}
           </div>
         </section>
 
-        <section style={{ textAlign: 'center', maxWidth: 740, margin: '58px auto 0' }}>
-          <p style={{ color: '#D9B975', fontSize: 11, fontWeight: 800, letterSpacing: '.16em', textTransform: 'uppercase', marginBottom: 12 }}>Pick the sound that feels like them</p>
-          <p style={{ color: 'rgba(248,243,232,.82)', fontSize: 15, lineHeight: 1.9 }}>70s soul · 90s R&amp;B · country · hip-hop · pop · gospel · indie folk</p>
-          <button onClick={onStart} style={{ marginTop: 18, background: 'transparent', border: '1px solid rgba(228,196,130,.55)', color: '#E4C482', borderRadius: 99, padding: '13px 22px', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>Start their song →</button>
+        <section aria-labelledby="xmas-examples" style={{ padding: '62px 0 92px', borderTop: '1px solid rgba(255,249,236,.16)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 24, marginBottom: 30, flexWrap: 'wrap' }}>
+            <div><div className="xmas-eyebrow" style={{ marginBottom: 12 }}>Not just “Merry Christmas”</div><h2 id="xmas-examples" className="xmas-display" style={{ fontSize: 'clamp(32px,5vw,48px)', lineHeight: 1.08, margin: 0, maxWidth: 650 }}>Listen to the story inside the song</h2></div>
+            <p style={{ color: 'rgba(255,249,236,.64)', fontSize: 12, maxWidth: 310, lineHeight: 1.65, margin: 0 }}>These are illustrative demos about fictional people. Your song starts with the real details you choose to share.</p>
+          </div>
+          <div className="xmas-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 20 }}>
+            {demos.map((d) => <article key={d.title} style={{ overflow: 'hidden', borderRadius: 20, background: '#F8F0DF', color: '#1C2D26', boxShadow: '0 18px 50px rgba(0,0,0,.18)' }}>
+              <div className="xmas-photo" style={{ height: 245, position: 'relative' }}><img src={d.image} alt={d.subtitle} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /><div style={{ position: 'absolute', inset: '45% 0 0', background: 'linear-gradient(transparent,rgba(13,28,23,.72))' }} /><span style={{ position: 'absolute', bottom: 16, left: 18, borderRadius: 99, padding: '7px 10px', background: 'rgba(255,249,236,.94)', fontSize: 10, color: '#243A30', fontWeight: 800, letterSpacing: '.04em' }}>FICTIONAL STORY DEMO</span></div>
+              <div style={{ padding: '22px 23px 24px' }}><div style={{ color: '#9A7132', fontSize: 10, fontWeight: 800, letterSpacing: '.13em', textTransform: 'uppercase', marginBottom: 8 }}>{d.subtitle}</div>
+                <h3 className="xmas-display" style={{ fontSize: 26, lineHeight: 1.1, margin: '0 0 11px' }}>{d.title}</h3>
+                <p style={{ fontSize: 13, lineHeight: 1.7, color: '#5C635B', margin: '0 0 15px' }}>{d.details}</p>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}><span style={{ color: '#667166', fontSize: 11 }}>{d.style}</span><a href={d.link} target="_blank" rel="noreferrer" style={{ color: '#17382C', fontSize: 12, fontWeight: 800, textDecoration: 'none', borderBottom: '1px solid #A98A55', paddingBottom: 3 }}>{d.listen} ↗</a></div>
+              </div>
+            </article>)}
+          </div>
+          <p style={{ color: 'rgba(255,249,236,.46)', textAlign: 'center', fontSize: 10, lineHeight: 1.6, margin: '17px 0 0' }}>Demo recordings were made with Suno to illustrate the storytelling approach. Customer songs are created with the platform’s production song engine.</p>
         </section>
+
+        <section aria-labelledby="xmas-album" style={{ paddingBottom: 94 }}>
+          <div className="xmas-album" style={{ display: 'grid', gridTemplateColumns: '.94fr 1.06fr', overflow: 'hidden', borderRadius: 22, background: '#F0E4CA', color: '#1A3027', boxShadow: '0 24px 64px rgba(0,0,0,.24)' }}>
+            <div className="xmas-photo" style={{ minHeight: 390, position: 'relative' }}><img src="/images/holiday/family-album-story.jpg" alt="A multiracial extended family gathered together around a holiday photo album" style={{ width: '100%', height: '100%', minHeight: 390, objectFit: 'cover' }} /><div style={{ position: 'absolute', inset: '35% 0 0', background: 'linear-gradient(transparent,rgba(14,34,26,.55))' }} /><div style={{ position: 'absolute', left: 20, bottom: 20, color: '#fff9ec', fontSize: 10, letterSpacing: '.13em', fontWeight: 800, textTransform: 'uppercase' }}>A soundtrack for the whole family</div></div>
+            <div style={{ padding: 'clamp(28px,5vw,54px)', alignSelf: 'center' }}><div style={{ color: '#8C692F', fontSize: 10, fontWeight: 800, letterSpacing: '.15em', textTransform: 'uppercase', marginBottom: 12 }}>A bigger gift is in the works</div>
+              <h2 id="xmas-album" className="xmas-display" style={{ fontSize: 'clamp(34px,5vw,54px)', lineHeight: 1.02, margin: '0 0 16px' }}>One family.<br /><em>One whole album.</em></h2>
+              <p style={{ color: '#535C52', fontSize: 14, lineHeight: 1.75, margin: '0 0 20px' }}>Imagine a collection of songs for the people and traditions that make your family yours—plus original cover art inspired by your family. We’re exploring this as a future album option.</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 24 }}>{['A song for each person', 'Family traditions', 'Custom album artwork'].map(x => <span key={x} style={{ border: '1px solid rgba(26,48,39,.18)', borderRadius: 99, padding: '8px 11px', fontSize: 10, fontWeight: 700 }}>{x}</span>)}</div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 9, borderRadius: 999, background: '#17382C', color: '#FFF9EC', padding: '12px 17px', fontSize: 11, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase' }}>Coming soon <span aria-hidden="true">✦</span></div>
+              <p style={{ color: '#777366', fontSize: 10, lineHeight: 1.6, margin: '12px 0 0' }}>The current checkout creates one personalized song for $50. Album creation and custom family cover art are not available yet.</p>
+            </div>
+          </div>
+        </section>
+
+        <section style={{ textAlign: 'center', padding: '0 0 84px', borderTop: '1px solid rgba(255,249,236,.16)' }}>
+          <div className="xmas-eyebrow" style={{ margin: '56px 0 13px' }}>Make a gift that could only be for them</div>
+          <h2 className="xmas-display" style={{ fontSize: 'clamp(34px,5vw,52px)', lineHeight: 1.06, margin: '0 auto 24px', maxWidth: 720 }}>Give their favorite Christmas memories a melody.</h2>
+          <button className="xmas-button" onClick={onStart} style={{ background: '#E7C887', color: '#172B24', border: 0, borderRadius: 999, padding: '17px 27px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Start their song · $50 <span aria-hidden="true">→</span></button>
+          <p style={{ color: 'rgba(255,249,236,.59)', fontSize: 11, margin: '13px 0 0' }}>Free preview first. No subscription.</p>
+        </section>
+        <footer style={{ borderTop: '1px solid rgba(255,249,236,.15)', textAlign: 'center', padding: '25px 0 36px', color: 'rgba(255,249,236,.48)', fontSize: 11 }}><a href="/privacy" style={{ color: 'inherit', marginRight: 18 }}>Privacy</a><a href="/terms" style={{ color: 'inherit' }}>Terms</a><div style={{ marginTop: 12 }}>© {new Date().getFullYear()} Make a Song About You</div></footer>
       </div>
     </main>
   )
@@ -816,6 +877,7 @@ function OccasionStep({ answers, set, onNext }: { answers: Record<string, string
 // ─── GENRE ────────────────────────────────────────────────────────────────────
 function GenreStep({ answers, set, onBack, onNext }: { answers: Record<string, string>; set: (k: string, v: string) => void; onBack: () => void; onNext: () => void }) {
   const isBrand = answers.occasion === 'brand'
+  const isChristmas = answers.campaign === 'christmas-2026'
 
   // Picking a genre auto-defaults the voice (if none chosen yet) so the user
   // never has to hunt for the picker — Continue activates the moment they tap a
@@ -830,8 +892,8 @@ function GenreStep({ answers, set, onBack, onNext }: { answers: Record<string, s
   }
 
   return (
-    <Shell step={2} total={5}>
-      <StepTitle eyebrow="Step 2 of 5" title="Pick your sound 🎸" />
+    <Shell step={isChristmas ? 1 : 2} total={isChristmas ? 4 : 5}>
+      <StepTitle eyebrow={`Step ${isChristmas ? 1 : 2} of ${isChristmas ? 4 : 5}`} title="Pick your sound 🎸" />
       {isBrand && (
         <div style={{ background: `${G.navy}12`, border: `1.5px solid ${G.navy}30`, borderRadius: 14, padding: '12px 16px', marginBottom: 20, fontSize: 13, color: G.navy, fontWeight: 500 }}>
           🏢 Brand mode — choose the musical style for your theme song
@@ -842,14 +904,16 @@ function GenreStep({ answers, set, onBack, onNext }: { answers: Record<string, s
           const sel = answers.genre === g.id
           const c = GENRE_COLORS[g.id]
           return (
-            <div key={g.id} className={`card${sel ? ' sel' : ''}`}
-              onClick={() => { if (!sel) pickGenre(g.id) }}
-              style={{ background: sel ? c.bg : G.white, border: `2px solid ${sel ? c.accent : G.border}`, borderRadius: 20, padding: '22px 20px', cursor: sel ? 'default' : 'pointer', transition: 'all 0.2s', position: 'relative' }}>
-              {sel && <div style={{ position: 'absolute', top: 14, right: 14, width: 24, height: 24, borderRadius: '50%', background: c.accent, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ color: '#fff', fontSize: 13, fontWeight: 700 }}>✓</span></div>}
-              <div style={{ fontFamily: "'Fraunces',serif", fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{g.label}</div>
-              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: c.accent, marginBottom: 12 }}>{g.tagline}</div>
-              <div style={{ fontSize: 13, color: G.muted, lineHeight: 1.55, marginBottom: 14 }}>{g.desc}</div>
-              <div style={{ fontFamily: "'Fraunces',serif", fontSize: 14, fontStyle: 'italic', color: G.ink, borderLeft: `3px solid ${c.accent}`, paddingLeft: 12, lineHeight: 1.5 }}>{g.sample}</div>
+            <article key={g.id} className={`card${sel ? ' sel' : ''}`}
+              style={{ background: sel ? c.bg : G.white, border: `2px solid ${sel ? c.accent : G.border}`, borderRadius: 20, padding: '22px 20px', transition: 'all 0.2s', position: 'relative' }}>
+              <button type="button" aria-pressed={sel} onClick={() => { if (!sel) pickGenre(g.id) }}
+                style={{ width: '100%', display: 'block', textAlign: 'left', background: 'transparent', border: 0, padding: 0, color: G.ink, fontFamily: 'inherit', cursor: sel ? 'default' : 'pointer' }}>
+                {sel && <span aria-hidden="true" style={{ position: 'absolute', top: 14, right: 14, width: 24, height: 24, borderRadius: '50%', background: c.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 13, fontWeight: 700 }}>✓</span>}
+                <span style={{ display: 'block', fontFamily: "'Fraunces',serif", fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{g.label}</span>
+                <span style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: c.accent, marginBottom: 12 }}>{g.tagline}</span>
+                <span style={{ display: 'block', fontSize: 13, color: G.muted, lineHeight: 1.55, marginBottom: 14 }}>{g.desc}</span>
+                <span style={{ display: 'block', fontFamily: "'Fraunces',serif", fontSize: 14, fontStyle: 'italic', color: G.ink, borderLeft: `3px solid ${c.accent}`, paddingLeft: 12, lineHeight: 1.5 }}>{g.sample}</span>
+              </button>
 
               {sel && (
                 <div style={{ marginTop: 18, paddingTop: 16, borderTop: `1px dashed ${c.accent}55` }}>
@@ -897,10 +961,11 @@ function ToneStep({ answers, set, onBack, onNext, isBrand }: { answers: Record<s
   const tones = isBrand ? BRAND_TONES : PERSONAL_TONES
   const toneKey = isBrand ? 'brand_tone' : 'tone'
   const hasSelection = !!answers[toneKey]
+  const isChristmas = answers.campaign === 'christmas-2026'
 
   return (
-    <Shell step={3} total={5}>
-      <StepTitle eyebrow="Step 3 of 5" title={isBrand ? "What's the brand energy? 💼" : "What's the vibe? 🎭"} />
+    <Shell step={isChristmas ? 2 : 3} total={isChristmas ? 4 : 5}>
+      <StepTitle eyebrow={`Step ${isChristmas ? 2 : 3} of ${isChristmas ? 4 : 5}`} title={isBrand ? "What's the brand energy? 💼" : "What's the vibe? 🎭"} />
       {isBrand && (
         <div style={{ background: `${G.navy}12`, border: `1.5px solid ${G.navy}30`, borderRadius: 14, padding: '12px 16px', marginBottom: 20, fontSize: 13, color: G.navy, fontWeight: 500 }}>
           🏢 How should this brand song feel to listeners?
@@ -910,13 +975,13 @@ function ToneStep({ answers, set, onBack, onNext, isBrand }: { answers: Record<s
         {tones.map(t => {
           const sel = answers[toneKey] === t.id
           return (
-            <div key={t.id} className={`card${sel ? ' sel' : ''}`}
+            <button key={t.id} type="button" aria-pressed={sel} className={`card${sel ? ' sel' : ''}`}
               onClick={() => set(toneKey, t.id)}
-              style={{ background: sel ? `${t.color}18` : G.white, border: `2px solid ${sel ? t.color : G.border}`, borderRadius: 20, padding: '26px 20px', cursor: 'pointer', transition: 'all 0.2s', textAlign: 'center' }}>
-              <div style={{ fontSize: 40, marginBottom: 12 }}>{t.emoji}</div>
-              <div style={{ fontFamily: "'Fraunces',serif", fontSize: 19, fontWeight: 700, color: sel ? t.color : G.ink, marginBottom: 6 }}>{t.label}</div>
-              <div style={{ fontSize: 13, color: G.muted }}>{t.desc}</div>
-            </div>
+              style={{ background: sel ? `${t.color}18` : G.white, border: `2px solid ${sel ? t.color : G.border}`, borderRadius: 20, padding: '26px 20px', cursor: 'pointer', transition: 'all 0.2s', textAlign: 'center', fontFamily: 'inherit', color: G.ink }}>
+              <span style={{ display: 'block', fontSize: 40, marginBottom: 12 }}>{t.emoji}</span>
+              <span style={{ display: 'block', fontFamily: "'Fraunces',serif", fontSize: 19, fontWeight: 700, color: sel ? t.color : G.ink, marginBottom: 6 }}>{t.label}</span>
+              <span style={{ display: 'block', fontSize: 13, color: G.muted }}>{t.desc}</span>
+            </button>
           )
         })}
       </div>
@@ -930,8 +995,8 @@ function QuestionsStep({ answers, set, onBack, onNext, isChristmas = false }: { 
   const req = ['recipient_name', 'relationship', 'word1', 'word2', 'word3', 'what_makes_special', ...(isChristmas ? ['christmas_memory'] : [])]
   const can = req.every(k => answers[k]?.trim())
   return (
-    <Shell step={4} total={5}>
-      <StepTitle eyebrow="Step 4 of 5" title={isChristmas ? 'Make it feel like their Christmas 🎄' : 'Tell us about them 💛'} />
+    <Shell step={isChristmas ? 3 : 4} total={isChristmas ? 4 : 5}>
+      <StepTitle eyebrow={`Step ${isChristmas ? 3 : 4} of ${isChristmas ? 4 : 5}`} title={isChristmas ? 'Make it feel like their Christmas 🎄' : 'Tell us about them 💛'} />
       <Crd><Lbl req>Who is this song for?</Lbl><Inp placeholder="Their name or nickname" value={answers.recipient_name || ''} onChange={e => set('recipient_name', e.target.value)} /></Crd>
       <Crd><Lbl>And who&apos;s writing it?</Lbl><Inp placeholder="Your name (optional)" value={answers.sender_name || ''} onChange={e => set('sender_name', e.target.value)} /></Crd>
       <Crd>
@@ -1054,7 +1119,7 @@ function ReviewStep({ answers, email, setEmail, onBack, onGenerate, onTestGenera
   const rows = isBrand ? brandRows : personalRows
 
   return (
-    <Shell step={5} total={5}>
+    <Shell step={isChristmas ? 4 : 5} total={isChristmas ? 4 : 5}>
       <StepTitle eyebrow="Almost there!" title={isBrand ? 'Review your brand brief 📋' : 'Review your song brief 📋'} />
       <div style={{ background: G.white, border: `2px solid ${G.border}`, borderRadius: 20, overflow: 'hidden', marginBottom: 20 }}>
         {rows.map(([k, v], i) => (
