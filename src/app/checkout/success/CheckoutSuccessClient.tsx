@@ -34,7 +34,7 @@ export default function CheckoutSuccessClient() {
     let attempts = 0
     let isAlbumOrder = false
     let purchaseTracked = false
-    const trackPurchase = () => {
+    const trackPurchase = (amountCents = 1499) => {
       if (purchaseTracked) return
       const storageKey = `masay-meta-purchase:${sessionId}`
       if (sessionStorage.getItem(storageKey)) {
@@ -45,7 +45,7 @@ export default function CheckoutSuccessClient() {
       // the address before sending the Purchase event to Meta.
       window.history.replaceState(window.history.state, '', window.location.pathname)
       sessionStorage.setItem(storageKey, '1')
-      trackMetaEvent('Purchase', { currency: 'USD' })
+      trackMetaEvent('Purchase', { currency: 'USD', value: amountCents / 100 })
       purchaseTracked = true
     }
     const maxAttempts = 150           // up to five minutes for multi-track album generation
@@ -57,6 +57,7 @@ export default function CheckoutSuccessClient() {
         const res = await fetch(`/api/song-by-session?session_id=${sessionId}`)
         if (res.ok) {
           const data = await res.json()
+          if (data.paid) trackPurchase(data.amountCents)
           if (data.albumTrackCount > 1) {
             isAlbumOrder = true
             setAlbumTrackCount(data.albumTrackCount)
@@ -66,12 +67,10 @@ export default function CheckoutSuccessClient() {
               return
             }
             if (data.albumUrl) {
-              trackPurchase()
               router.replace(data.albumUrl)
               return
             }
           } else if (data.songId) {
-            trackPurchase()
             router.replace(`/song/${data.songId}`)
             return
           }

@@ -17,16 +17,22 @@ export async function GET(req: NextRequest) {
     .single()
 
   if (!order || !order.paid) {
-    return NextResponse.json({ songId: null })
+    return NextResponse.json({ songId: null, paid: false })
   }
 
   const albumTrackCount = Number((order.answers as any)?.album_track_count || 1)
+  const isChristmas = (order.answers as any)?.campaign === 'christmas-2026'
+  const amountCents = isChristmas
+    ? ({ 1: 5000, 3: 9900, 5: 14900, 7: 19900 } as Record<number, number>)[albumTrackCount] || 5000
+    : 1499
   if (albumTrackCount > 1) {
     const { data: songs = [] } = await supabaseAdmin
       .from('songs').select('song_id').eq('order_id', order.id)
     const ready = order.status === 'completed' && songs.length >= albumTrackCount
     return NextResponse.json({
       songId: null,
+      paid: true,
+      amountCents,
       albumUrl: ready ? `/album/${order.id}` : null,
       albumTrackCount,
       tracksReady: songs.length,
@@ -41,5 +47,5 @@ export async function GET(req: NextRequest) {
     .limit(1)
     .single()
 
-  return NextResponse.json({ songId: song?.song_id || null, audioUrl: song?.audio_url || null })
+  return NextResponse.json({ paid: true, amountCents, songId: song?.song_id || null, audioUrl: song?.audio_url || null })
 }

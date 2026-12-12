@@ -266,7 +266,12 @@ export default function App({ campaign }: { campaign?: 'christmas' }) {
     if (!preview) return
     setCheckoutLoading(true)
     phCapture('checkout_started', { preview_id: preview.preview_id, album_track_count: albumTrackCount })
-    if (!isIOSApp()) trackMetaEvent('InitiateCheckout', { currency: 'USD' })
+    if (!isIOSApp()) {
+      const amountCents = isChristmas
+        ? ({ 1: 5000, 3: 9900, 5: 14900, 7: 19900 } as Record<number, number>)[albumTrackCount] || 5000
+        : 1499
+      trackMetaEvent('InitiateCheckout', { currency: 'USD', value: amountCents / 100 })
+    }
 
     // ── iOS In-App Purchase path ──
     if (isIOSApp()) {
