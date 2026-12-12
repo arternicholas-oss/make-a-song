@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
   }
 
-  if (event.type === 'checkout.session.completed') {
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
     const session = event.data.object as Stripe.Checkout.Session
 
     if (session.payment_status !== 'paid') {
@@ -179,6 +179,17 @@ export async function POST(req: NextRequest) {
       flow: 'legacy_generate',
     })
     await flushServer()
+  }
+
+  if (event.type === 'checkout.session.async_payment_failed') {
+    const session = event.data.object as Stripe.Checkout.Session
+    // Tie the failure to this exact Checkout Session so an older failed
+    // attempt cannot overwrite a later successful retry for the same browser.
+    await supabaseAdmin
+      .from('orders')
+      .update({ status: 'failed', failure_reason: 'async_payment_failed' })
+      .eq('stripe_session_id', session.id)
+      .eq('paid', false)
   }
 
   if (event.type === 'payment_intent.payment_failed') {

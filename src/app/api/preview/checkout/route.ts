@@ -126,7 +126,6 @@ export async function POST(req: NextRequest) {
         },
       ],
       customer_email: preview.email,
-      payment_method_types: ['card'],
       payment_method_options: {
         card: { request_three_d_secure: 'automatic' },
       },

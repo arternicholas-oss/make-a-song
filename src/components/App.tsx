@@ -839,6 +839,7 @@ function OccasionStep({ answers, set, onNext }: { answers: Record<string, string
 // ─── GENRE ────────────────────────────────────────────────────────────────────
 function GenreStep({ answers, set, onBack, onNext }: { answers: Record<string, string>; set: (k: string, v: string) => void; onBack: () => void; onNext: () => void }) {
   const isBrand = answers.occasion === 'brand'
+  const isChristmas = answers.campaign === 'christmas-2026'
 
   // Picking a genre auto-defaults the voice (if none chosen yet) so the user
   // never has to hunt for the picker — Continue activates the moment they tap a
@@ -853,8 +854,8 @@ function GenreStep({ answers, set, onBack, onNext }: { answers: Record<string, s
   }
 
   return (
-    <Shell step={2} total={5}>
-      <StepTitle eyebrow="Step 2 of 5" title="Pick your sound 🎸" />
+    <Shell step={isChristmas ? 1 : 2} total={isChristmas ? 4 : 5}>
+      <StepTitle eyebrow={isChristmas ? "Step 1 of 4" : "Step 2 of 5"} title="Pick your sound 🎸" />
       {isBrand && (
         <div style={{ background: `${G.navy}12`, border: `1.5px solid ${G.navy}30`, borderRadius: 14, padding: '12px 16px', marginBottom: 20, fontSize: 13, color: G.navy, fontWeight: 500 }}>
           🏢 Brand mode — choose the musical style for your theme song
@@ -919,13 +920,14 @@ function GenreStep({ answers, set, onBack, onNext }: { answers: Record<string, s
 
 // ─── TONE ─────────────────────────────────────────────────────────────────────
 function ToneStep({ answers, set, onBack, onNext, isBrand }: { answers: Record<string, string>; set: (k: string, v: string) => void; onBack: () => void; onNext: () => void; isBrand: boolean }) {
+  const isChristmas = answers.campaign === 'christmas-2026'
   const tones = isBrand ? BRAND_TONES : PERSONAL_TONES
   const toneKey = isBrand ? 'brand_tone' : 'tone'
   const hasSelection = !!answers[toneKey]
 
   return (
-    <Shell step={3} total={5}>
-      <StepTitle eyebrow="Step 3 of 5" title={isBrand ? "What's the brand energy? 💼" : "What's the vibe? 🎭"} />
+    <Shell step={isChristmas ? 2 : 3} total={isChristmas ? 4 : 5}>
+      <StepTitle eyebrow={isChristmas ? "Step 2 of 4" : "Step 3 of 5"} title={isBrand ? "What's the brand energy? 💼" : "What's the vibe? 🎭"} />
       {isBrand && (
         <div style={{ background: `${G.navy}12`, border: `1.5px solid ${G.navy}30`, borderRadius: 14, padding: '12px 16px', marginBottom: 20, fontSize: 13, color: G.navy, fontWeight: 500 }}>
           🏢 How should this brand song feel to listeners?
