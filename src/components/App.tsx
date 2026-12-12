@@ -571,6 +571,29 @@ function ChristmasLanding({ onStart }: { onStart: () => void }) {
           <div style={{ padding: 'clamp(28px,5vw,54px)', alignSelf: 'center' }}><small style={{ color: '#8C692F', fontWeight: 800, letterSpacing: '.15em', textTransform: 'uppercase' }}>A bigger gift is in the works</small><h2 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 'clamp(34px,5vw,54px)', lineHeight: 1.02 }}>One family.<br /><em>One whole album.</em></h2><p style={{ color: '#535C52', lineHeight: 1.75 }}>Imagine a collection of songs for the people and traditions that make your family yours, with original cover art inspired by your family. We’re exploring this as a future album option.</p><strong style={{ display: 'inline-block', borderRadius: 999, background: '#17382C', color: '#FFF9EC', padding: '12px 17px', fontSize: 11, textTransform: 'uppercase' }}>Coming soon ✦</strong><p style={{ color: '#777366', fontSize: 10, lineHeight: 1.6 }}>The current checkout creates one personalized song for $50. Album creation and custom family cover art are not available yet.</p></div>
         </section>
 
+        <section aria-labelledby="christmas-faq-title" style={{ padding: '58px 0 76px', borderTop: '1px solid rgba(255,249,236,.2)' }}>
+          <div style={{ maxWidth: 820, margin: '0 auto' }}>
+            <p style={{ color: '#E7C887', fontSize: 11, fontWeight: 800, letterSpacing: '.18em', textTransform: 'uppercase', textAlign: 'center' }}>Before you make their song</p>
+            <h2 id="christmas-faq-title" style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 'clamp(34px,5vw,48px)', textAlign: 'center', margin: '10px 0 30px' }}>A few things to know</h2>
+            <div style={{ display: 'grid', gap: 12 }}>
+              {[
+                ['How does making a song work?', 'It is a short guided questionnaire, not a blank-page writing assignment. Choose a music genre and feeling, then share who the song is for, your relationship, three words that describe them, what makes them special, and a Christmas memory or tradition. You can add optional memories and personal details, review your answers, and enter your email.'],
+                ['How easy is it, and how long does it take?', 'Most answers can be short. The required details are a name, relationship, three descriptive words, what makes them special, and one Christmas memory. The other prompts are optional. You can edit your answers before generating the preview.'],
+                ['Do I pay before I hear it?', 'No. You receive a free 20-second audio preview made from your answers. You pay $50 only if you choose to unlock the full song.'],
+                ['What arrives after I buy?', 'The email address you enter receives an email with your song page. The page includes the full song player, lyrics, a shareable link, and an MP3 download.'],
+                ['Can I email it directly to the person as a surprise?', 'You can forward the song page link or download the MP3 and email it yourself. Direct delivery from Studio to a recipient with your personal note is not available yet.'],
+                ['Does the gift include custom artwork or a finished music video?', 'The song page has a designed playback experience and an animated lyric screen you can play and screen-record. It does not currently create a personalized cover image or export a finished video file. We agree the final gift should feel more like a polished keepsake; that visual gift package still needs to be built.'],
+                ['Can I make a family album or soundtrack?', 'The current $50 order makes one personalized song. A multi-song family album or soundtrack and custom family cover art are not available yet; they are ideas for a future expanded gift.'],
+              ].map(([question, answer]) => (
+                <details key={question} style={{ background: 'rgba(255,249,236,.06)', border: '1px solid rgba(255,249,236,.18)', borderRadius: 14, padding: '18px 20px' }}>
+                  <summary style={{ cursor: 'pointer', color: '#FFF9EC', fontWeight: 750, lineHeight: 1.5 }}>{question}</summary>
+                  <p style={{ color: 'rgba(255,249,236,.74)', lineHeight: 1.75, margin: '12px 0 0' }}>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section style={{ textAlign: 'center', padding: '0 0 80px' }}><h2 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 'clamp(32px,5vw,50px)' }}>Give their favorite Christmas memories a melody.</h2><button onClick={onStart} style={{ background: '#E7C887', color: '#172B24', border: 0, borderRadius: 999, padding: '17px 27px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Start their song · $50 →</button><p style={{ color: 'rgba(255,249,236,.62)', fontSize: 11 }}>Free preview first. No subscription.</p></section>
         <footer style={{ borderTop: '1px solid rgba(255,249,236,.18)', textAlign: 'center', padding: '24px 0 36px', color: 'rgba(255,249,236,.5)', fontSize: 11 }}><a href="/privacy" style={{ color: 'inherit', marginRight: 18 }}>Privacy</a><a href="/terms" style={{ color: 'inherit' }}>Terms</a><div style={{ marginTop: 12 }}>© {new Date().getFullYear()} Make a Song About You</div></footer>
       </div>
