@@ -1689,26 +1689,7 @@ function PreviewStep({ preview, isBrand, regenLoading, checkoutLoading, onRegen,
             boxShadow: checkoutLoading ? 'none' : `0 6px 24px ${isBrand ? 'rgba(27,42,74,0.35)' : 'rgba(255,107,107,0.4)'}`,
           }}
         >
-          {checkoutLoading ? 'Starting checkout…' : isChristmas && albumTrackCount > 1 ? '✦ Get ' + albumTrackCount + ' songs — 
-        </button>
-
-        <p style={{ textAlign: 'center', fontSize: 13, color: G.muted, marginTop: 12, lineHeight: 1.5 }}>
-          Unlocks the full-length audio · delivered to your email · {isIOSApp() ? 'secure payment via Apple' : 'secure checkout via Stripe'}
-        </p>
-        <p style={{ textAlign: 'center', fontSize: 12, color: G.muted, marginTop: 6, lineHeight: 1.5 }}>
-          Previews are saved for 7 days, then automatically cleaned up.
-        </p>
-
-        <div style={{ textAlign: 'center', marginTop: 24 }}>
-          <button onClick={onBack} style={{ background: 'none', border: 'none', color: G.muted, fontSize: 13, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
-            ← Back to answers
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
- + albumTiers.find(t => t.count === albumTrackCount)?.price : `✦ Unlock the Full Song — ${priceDisplay}`}
+          {checkoutLoading ? 'Starting checkout…' : isChristmas && albumTrackCount > 1 ? `✦ Get ${albumTrackCount} songs — $${albumTiers.find(t => t.count === albumTrackCount)?.price ?? ''}` : `✦ Unlock the Full Song — ${priceDisplay}`}
         </button>
 
         <p style={{ textAlign: 'center', fontSize: 13, color: G.muted, marginTop: 12, lineHeight: 1.5 }}>
